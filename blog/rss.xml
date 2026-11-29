@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://aditf.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Agent-Native CLI Security Starts at the Tenant Boundary</title>
+      <link>https://aditf.com/blog/agent-native-cli-tenant-boundaries/</link>
+      <guid isPermaLink="true">https://aditf.com/blog/agent-native-cli-tenant-boundaries/</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
+      <description>Agent-native CLI security depends on server-enforced tenant scope, bounded permissions, and auditable outcomes—not just structured commands. Here is a practical design checklist for SaaS teams.</description>
+      <enclosure url="" length="0" type="text/html"/>
+      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/"/>
+    </item>
+    <item>
       <title>AI Agents for Self-Hosting: Faster Setup, Same Responsibility</title>
       <link>https://aditf.com/blog/ai-agents-self-hosting/</link>
       <guid isPermaLink="true">https://aditf.com/blog/ai-agents-self-hosting/</guid>
@@ -176,15 +185,6 @@
       <description>PostgreSQL 19 slid to November 19 and lost three features late in beta. The cause is not worse code. Naming a defect got cheap while verifying one stayed human work.</description>
       <enclosure url="" length="0" type="text/html"/>
       <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/postgres-19-verification-bottleneck/id/"/>
-    </item>
-    <item>
-      <title>Why Go 1.24&#x27;s Default MPTCP Exposed Linux Hosts to CVE-2026-98432</title>
-      <link>https://aditf.com/blog/go-mptcp-cve-2026-98432/</link>
-      <guid isPermaLink="true">https://aditf.com/blog/go-mptcp-cve-2026-98432/</guid>
-      <pubDate>Sun, 01 Nov 2026 00:00:00 +0000</pubDate>
-      <description>Go 1.24 enabled Multipath TCP by default on Linux listeners, turning a subtle kernel Use-After-Free flaw into a remote root risk across unpatched servers.</description>
-      <enclosure url="" length="0" type="text/html"/>
-      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/go-mptcp-cve-2026-98432/id/"/>
     </item>
   </channel>
 </rss>

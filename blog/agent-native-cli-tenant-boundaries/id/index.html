@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keamanan Agent-Native CLI Dimulai dari Batas Tenant — Field Notes</title>
+<meta name="description" content="Keamanan agent-native CLI bergantung pada scope tenant yang dicek server, permission yang dibatasi, dan hasil yang bisa diaudit. Ini checklist desain praktis buat tim SaaS.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Keamanan Agent-Native CLI Dimulai dari Batas Tenant — Field Notes">
+<meta property="og:description" content="Keamanan agent-native CLI bergantung pada scope tenant yang dicek server, permission yang dibatasi, dan hasil yang bisa diaudit. Ini checklist desain praktis buat tim SaaS.">
+<meta property="og:url" content="https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://aditf.com/blog/agent-native-cli-tenant-boundaries/og.id.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Keamanan Agent-Native CLI Dimulai dari Batas Tenant — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Keamanan Agent-Native CLI Dimulai dari Batas Tenant — Field Notes">
+<meta name="twitter:description" content="Keamanan agent-native CLI bergantung pada scope tenant yang dicek server, permission yang dibatasi, dan hasil yang bisa diaudit. Ini checklist desain praktis buat tim SaaS.">
+<meta name="twitter:image" content="https://aditf.com/blog/agent-native-cli-tenant-boundaries/og.id.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="agent-native CLI security, AI agent tenant isolation, multi-tenant authorization, agent tool permissions, audit logging for AI agents">
+<meta property="article:published_time" content="2026-11-29T00:00:00+00:00">
+<meta property="article:tag" content="ai-agents">
+<meta property="article:tag" content="cli">
+<meta property="article:tag" content="multi-tenancy">
+<meta property="article:tag" content="application-security">
+<meta property="article:tag" content="software-engineering">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Keamanan Agent-Native CLI Dimulai dari Batas Tenant", "description": "Keamanan agent-native CLI bergantung pada scope tenant yang dicek server, permission yang dibatasi, dan hasil yang bisa diaudit. Ini checklist desain praktis buat tim SaaS.", "datePublished": "2026-11-29T00:00:00+00:00", "dateModified": "2026-11-29T00:00:00+00:00", "inLanguage": "id-ID", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/"}, "keywords": "agent-native CLI security, AI agent tenant isolation, multi-tenant authorization, agent tool permissions, audit logging for AI agents", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 868, "image": ["https://aditf.com/blog/agent-native-cli-tenant-boundaries/og.id.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/agent-native-cli-tenant-boundaries/", "inLanguage": "en-US"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kalau agent sudah terautentikasi, apakah tenant ID dari tool call bisa dipercaya?", "acceptedAnswer": {"@type": "Answer", "text": "Nggak. Autentikasi menunjukkan principal yang mengirim request, bukan haknya terhadap semua tenant ID yang dia tulis. Server tetap harus menentukan atau memverifikasi scope untuk setiap akses resource."}}, {"@type": "Question", "name": "Apakah semua aksi agent harus menunggu approval manusia?", "acceptedAnswer": {"@type": "Answer", "text": "Nggak perlu. Aksi read-only dengan dampak rendah bisa berjalan memakai permission yang sempit. Approval lebih tepat diwajibkan untuk tindakan yang merusak data, berdampak ke uang, atau terlihat oleh pelanggan, dan persetujuannya harus terkait dengan perubahan tertentu."}}, {"@type": "Question", "name": "Apa yang perlu dicatat ketika request ditolak?", "acceptedAnswer": {"@type": "Answer", "text": "Simpan principal, scope tenant efektif, operasi yang dicoba, keputusan, dan correlation ID. Hindari menyalin secret atau payload customer penuh ke log.\n\nLangkah praktisnya, pilih satu endpoint yang akan dipakai agent dan petakan batas aksesnya. Sebelum akses dibuka, tulis checklist ini:\n\n- principal peminta,\n- scope tenant,\n- aksi yang diizinkan,\n- kondisi approval,\n- field audit.\n\nLalu test request yang sengaja menyebut tenant lain. Kalau server nggak bisa menjelaskan kenapa request itu ditolak, akses operasional agent belum siap.\n\nChecklist ini bisa jadi acuan saat endpoint atau permission-nya berubah."}}]}</script>
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/">
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>29 Nov 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">4 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>ID</span>
+    </div>
+    <h1 class="post__title">Keamanan Agent-Native CLI Dimulai dari Batas Tenant</h1>
+    <div class="post__tags"><span>ai-agents</span><span>cli</span><span>multi-tenancy</span><span>application-security</span><span>software-engineering</span></div>
+    <div class="post__content reveal is-visible">
+<p>Antarmuka baris perintah (CLI) bikin agent berbasis kecerdasan buatan (AI) lebih bisa diandalkan saat menjalankan operasi. Tapi kalau perintah yang salah kepanggil, CLI juga mempercepat dampaknya. Buat gue, keamanan agent-native CLI dimulai dari pertanyaan yang lebih penting daripada format command: aksi ini menyentuh data tenant siapa, dan apa bukti yang tersimpan setelahnya?</p>
+<p>Di platform commerce seperti Dagango.com, garis batas itu nggak boleh samar. Gue pernah membangun sistem multi-tenant, termasuk monorepo Next.js dan FastAPI. Kriteria di artikel ini cocok buat konteks tersebut. Ini desain yang gue sarankan, tanpa mengklaim CLI-Anything sudah menerapkannya.</p>
+<h2>Keamanan agent-native CLI bukan model otorisasi</h2>
+<p>Agent yang mengoperasikan antarmuka grafis (GUI) bisa salah membaca tombol, kehilangan konteks halaman, atau gagal saat layout berubah. Paper CLI-Anything menawarkan pendekatan berbeda: command yang terstruktur, state yang eksplisit, dan feedback yang deterministik. Itu target reliability yang berguna.</p>
+<p>Otorisasi menjawab apakah pemanggil boleh menjalankan operasi pada resource itu.</p>
+<p>Listing GitHub Trending yang dicatat di brief menunjukkan CLI-Anything mendapat 666 star hari itu dan totalnya 67.107. Angka ini menandakan developer tertarik. Tapi angka itu nggak membuktikan proyeknya siap production atau sudah lolos review security.</p>
+<p>Perdebatan soal trust juga muncul di issue 64 repository Convex backend skill. Sejumlah pengguna keberatan karena ide aplikasi dikirim ke endpoint remote. Maintainer menjelaskan upload prompt dipakai untuk quickstart dan dibuang setelah keputusan environment dibuat.</p>
+<p>Diskusi Hacker News soal issue itu meraih 267 poin. Banyak komentar menyorot kurangnya pemberitahuan yang jelas. Tujuan fitur dan persetujuan pengguna punya fungsi berbeda. Fitur bisa punya tujuan yang wajar, tetapi pengguna tetap perlu tahu apa yang dikirim.</p>
+<h2>Bagaimana agent tool menjaga isolasi tenant?</h2>
+<p>Kalau agent mengirim <code>tenant_id=acme</code>, server jangan langsung menganggap agent berhak mengakses tenant itu. ID dari pemanggil cuma input. Kalau diterima mentah-mentah, command yang rapi tetap bisa jadi jalur akses lintas tenant.</p>
+<p>Ambil scope tenant dari konteks autentikasi di server, lalu cek bahwa resource yang diminta memang milik tenant itu. Server juga menentukan operasi apa yang boleh dijalankan pemanggil. Isolasi tenant untuk AI agent ditegakkan lewat pemeriksaan di server, bukan instruksi prompt atau validasi argumen CLI.</p>
+<p>Setiap tool response dan audit record sebaiknya menunjukkan scope efektif yang dipakai. Operator perlu bisa melihat siapa yang memulai request, tenant mana yang tersentuh, aksi apa yang dicoba, dan bagaimana hasilnya. Jangan masukkan secret atau seluruh payload customer hanya demi membuat log terasa lengkap.</p>
+<p>Untuk platform commerce, gue akan pisahkan kemampuan tool berdasarkan dampaknya:</p>
+<ul>
+<li><strong>Read</strong> mengambil data dalam scope tenant yang sudah diotorisasi.</li>
+<li><strong>Draft</strong> menyiapkan perubahan tanpa membuatnya terlihat oleh pihak luar.</li>
+<li><strong>Commit</strong> benar-benar menerapkan perubahan dan bisa mensyaratkan approval.</li>
+</ul>
+<p>Model ini bikin permission agent lebih gampang diperiksa. Agent boleh menyiapkan perubahan produk, refund, atau pengaturan tenant. Sebelum commit, tampilkan preview yang menyebut target dan konsekuensinya, lalu minta orang yang berwenang menyetujui.</p>
+<p>Approval harus melekat ke perubahan yang spesifik. Kalau jumlah refund berubah setelah disetujui, itu request baru dan perlu keputusan baru. Flag seperti “user sudah approve selama sesi ini” terlalu luas untuk jadi batas persetujuan.</p>
+<h2>Apa yang perlu dibuktikan oleh test sebelum deploy?</h2>
+<p>Happy path bukan bukti bahwa batas tenant aman. Test harus sengaja mencoba menembus batas itu, bukan cuma memastikan command normal menghasilkan output yang benar.</p>
+<p>Cakup skenario seperti ini:</p>
+<ul>
+<li>Membaca atau mengubah resource milik tenant lain.</li>
+<li>Menghilangkan, merusak, atau mengganti scope tenant.</li>
+<li>Mengulang request setelah timeout atau respons yang statusnya belum pasti.</li>
+<li>Mengirim perubahan di luar daftar aksi yang diizinkan.</li>
+</ul>
+<p>Retry perlu perhatian khusus untuk refund dan operasi lain yang tidak idempotent. Idempotency key membantu request berulang mengembalikan hasil pertama, bukan menerapkan efek yang sama dua kali. Pastikan key itu dibatasi per tenant supaya request dari tenant berbeda nggak saling bentrok.</p>
+<p>Test audit trail juga. Percobaan lintas tenant yang ditolak harus tercatat cukup jelas untuk investigasi, tanpa menyimpan konten sensitif. Aksi yang berhasil perlu terhubung dengan pemrakarsa, scope, approval, dan hasilnya. Kalau proses gagal di tengah jalan, log jangan memberi kesan seolah commit sukses.</p>
+<p>Di monorepo Next.js dan FastAPI, taruh pemeriksaan izin di service yang memiliki operasi tersebut. CLI boleh memeriksa argumen supaya enak dipakai, tetapi policy check di server tetap harus berjalan untuk setiap request. Tanpa itu, client lain bisa melewati CLI dan memanggil endpoint langsung.</p>
+<h2>FAQ Teknis</h2>
+<h3>Kalau agent sudah terautentikasi, apakah tenant ID dari tool call bisa dipercaya?</h3>
+<p>Nggak. Autentikasi menunjukkan principal yang mengirim request, bukan haknya terhadap semua tenant ID yang dia tulis. Server tetap harus menentukan atau memverifikasi scope untuk setiap akses resource.</p>
+<h3>Apakah semua aksi agent harus menunggu approval manusia?</h3>
+<p>Nggak perlu. Aksi read-only dengan dampak rendah bisa berjalan memakai permission yang sempit. Approval lebih tepat diwajibkan untuk tindakan yang merusak data, berdampak ke uang, atau terlihat oleh pelanggan, dan persetujuannya harus terkait dengan perubahan tertentu.</p>
+<h3>Apa yang perlu dicatat ketika request ditolak?</h3>
+<p>Simpan principal, scope tenant efektif, operasi yang dicoba, keputusan, dan correlation ID. Hindari menyalin secret atau payload customer penuh ke log.</p>
+<p>Langkah praktisnya, pilih satu endpoint yang akan dipakai agent dan petakan batas aksesnya. Sebelum akses dibuka, tulis checklist ini:</p>
+<ul>
+<li>principal peminta,</li>
+<li>scope tenant,</li>
+<li>aksi yang diizinkan,</li>
+<li>kondisi approval,</li>
+<li>field audit.</li>
+</ul>
+<p>Lalu test request yang sengaja menyebut tenant lain. Kalau server nggak bisa menjelaskan kenapa request itu ditolak, akses operasional agent belum siap.</p>
+<p>Checklist ini bisa jadi acuan saat endpoint atau permission-nya berubah.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Suka artikel ini? Dukung via GitHub Sponsors &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/">Read in English</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>

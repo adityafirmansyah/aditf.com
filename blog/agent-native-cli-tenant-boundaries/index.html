@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent-Native CLI Security Starts at the Tenant Boundary — Field Notes</title>
+<meta name="description" content="Agent-native CLI security depends on server-enforced tenant scope, bounded permissions, and auditable outcomes—not just structured commands. Here is a practical design checklist for SaaS teams.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent-Native CLI Security Starts at the Tenant Boundary — Field Notes">
+<meta property="og:description" content="Agent-native CLI security depends on server-enforced tenant scope, bounded permissions, and auditable outcomes—not just structured commands. Here is a practical design checklist for SaaS teams.">
+<meta property="og:url" content="https://aditf.com/blog/agent-native-cli-tenant-boundaries/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://aditf.com/blog/agent-native-cli-tenant-boundaries/og.en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agent-Native CLI Security Starts at the Tenant Boundary — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent-Native CLI Security Starts at the Tenant Boundary — Field Notes">
+<meta name="twitter:description" content="Agent-native CLI security depends on server-enforced tenant scope, bounded permissions, and auditable outcomes—not just structured commands. Here is a practical design checklist for SaaS teams.">
+<meta name="twitter:image" content="https://aditf.com/blog/agent-native-cli-tenant-boundaries/og.en.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="agent-native CLI security, AI agent tenant isolation, multi-tenant authorization, agent tool permissions, audit logging for AI agents">
+<meta property="article:published_time" content="2026-11-29T00:00:00+00:00">
+<meta property="article:tag" content="ai-agents">
+<meta property="article:tag" content="cli">
+<meta property="article:tag" content="multi-tenancy">
+<meta property="article:tag" content="application-security">
+<meta property="article:tag" content="software-engineering">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Agent-Native CLI Security Starts at the Tenant Boundary", "description": "Agent-native CLI security depends on server-enforced tenant scope, bounded permissions, and auditable outcomes—not just structured commands. Here is a practical design checklist for SaaS teams.", "datePublished": "2026-11-29T00:00:00+00:00", "dateModified": "2026-11-29T00:00:00+00:00", "inLanguage": "en-US", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/agent-native-cli-tenant-boundaries/"}, "keywords": "agent-native CLI security, AI agent tenant isolation, multi-tenant authorization, agent tool permissions, audit logging for AI agents", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 1038, "image": ["https://aditf.com/blog/agent-native-cli-tenant-boundaries/og.en.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/", "inLanguage": "id-ID"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can a tenant ID in the tool call be trusted if the agent is authenticated?", "acceptedAnswer": {"@type": "Answer", "text": "No. Authentication establishes which principal made a request; it does not prove that the principal may act on every tenant ID it supplies. Derive or verify tenant scope on the server for every resource access."}}, {"@type": "Question", "name": "Should every agent action require human approval?", "acceptedAnswer": {"@type": "Answer", "text": "No. Read-only and low-impact actions may run under narrowly scoped permissions. Require approval where an action is destructive, financially consequential, or externally visible, and bind the approval to the specific proposed change."}}, {"@type": "Question", "name": "What should the audit log store when a request is denied?", "acceptedAnswer": {"@type": "Answer", "text": "Record the principal, effective tenant scope, attempted operation, decision, and correlation identifier. Do not copy secrets or full customer payloads into the log.\n\nA practical next step is to choose one agent-facing endpoint and map its access boundaries. Before granting access, write down the principal and tenant scope. Add the allowed action and approval condition, then list the audit fields.\n\nTest a request that deliberately names another tenant. If the server cannot explain why it denied that request, operational access is not ready. Keep this checklist for future reviews of the endpoint or its permissions."}}]}</script>
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/">
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>29 Nov 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">5 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>EN</span>
+    </div>
+    <h1 class="post__title">Agent-Native CLI Security Starts at the Tenant Boundary</h1>
+    <div class="post__tags"><span>ai-agents</span><span>cli</span><span>multi-tenancy</span><span>application-security</span><span>software-engineering</span></div>
+    <div class="post__content reveal is-visible">
+<p>A command-line interface (CLI) for artificial intelligence (AI) agents can make an operation dependable and still make the wrong operation happen faster. Agent-native CLI security starts with a less glamorous question than command syntax: whose data can this action change, and what evidence will remain afterward?</p>
+<p>That distinction matters in a commerce platform like Dagango.com. I have spent years building multi-tenant software, including a Next.js and FastAPI monorepo. The design criteria below are for that kind of system; they are not claims about features implemented by CLI-Anything.</p>
+<h2>Agent-native CLI security is not an authorization model</h2>
+<p>The appeal of a CLI for agents is real. A graphical user interface (GUI) agent can misread a button, lose track of page state, or fail when a layout changes. CLI-Anything’s paper argues for structured commands, explicit state, and deterministic feedback as an alternative to brittle pixel-level interaction. That is a useful reliability target.</p>
+<p>Reliability answers whether a tool can perform an operation consistently. Authorization answers whether this caller should be allowed to perform it on this resource. A stable command can answer the first and still fail the second completely.</p>
+<p>The attention is easy to see. The GitHub Trending listing captured for the brief showed CLI-Anything gaining 666 stars that day and reaching 67,107 total stars. That indicates developer interest. It says nothing about a security review or production readiness.</p>
+<p>The trust question is not theoretical. In issue 64 of the Convex backend skill repository, users raised concerns about an app idea being sent to a remote endpoint. The maintainer said the prompt upload supported a quickstart flow and was discarded after the environment decision. The Hacker News discussion reached 267 points, with commenters challenging the lack of clear notice.</p>
+<p>Those are two distinct questions: what the code did, and whether users had enough information to consent. A system can have a benign purpose and still communicate that purpose poorly. Agent tool permissions need to be designed with that same attention to both behavior and disclosure.</p>
+<h2>How should an agent tool enforce tenant isolation?</h2>
+<p>In a multi-tenant application, an agent-provided tenant ID is input, not proof of authority. If a caller can choose <code>tenant_id=acme</code> and the server trusts it, a well-formed CLI has only made a cross-tenant mistake easier to automate.</p>
+<p>Resolve the tenant from authenticated server-side context, then check that the requested resource belongs to that tenant. The server should also decide which operations the caller can perform. This is the core of AI agent tenant isolation: scope and permission are enforced at the boundary that owns the data.</p>
+<p>For each action, make the effective scope visible in the tool response and audit record. A useful record should tell an operator who or what initiated the request, which tenant was in scope, what action was attempted, and whether it completed. Avoid logging secrets or customer payloads simply because a richer record feels convenient.</p>
+<p>I would separate the tool surface by impact:</p>
+<ul>
+<li>Read operations return data within the authorized tenant scope.</li>
+<li>Draft operations prepare a change without making it externally visible.</li>
+<li>Commit operations apply the change and carry explicit approval requirements.</li>
+</ul>
+<p>This split makes agent tool permissions easier to reason about. For a commerce workflow, publishing a product, issuing a refund, or changing tenant settings can affect customers or money. Let an agent prepare the action, show a preview with its target and consequences, and ask an authorized person to approve the commit.</p>
+<p>The approval should be bound to the exact proposed change. If the agent edits the refund amount after approval, that is a different request and needs a new decision. A generic “user approved this session” flag is too broad to serve as an approval boundary.</p>
+<h2>What should tests prove before deployment?</h2>
+<p>A successful command is the least interesting test. The boundary cases tell you whether multi-tenant authorization is real or only present in the happy path.</p>
+<p>Include tests that try to:</p>
+<ul>
+<li>Read or mutate a resource belonging to another tenant.</li>
+<li>Omit, corrupt, or substitute the tenant scope.</li>
+<li>Retry a request after a timeout or uncertain response.</li>
+<li>Submit a change that exceeds the caller’s allowed action set.</li>
+</ul>
+<p>Retries deserve special care for refunds and other non-idempotent operations. An idempotency key lets a repeated request return the original result rather than applying the same effect twice. Verify that the key is scoped correctly, so one tenant cannot collide with another tenant’s request.</p>
+<p>Tests should also inspect the audit trail. A denied cross-tenant request should leave enough evidence to investigate the attempt without recording sensitive content. A committed action should be traceable to its initiator, scope, approval, and outcome. If an operation fails halfway through, the record should not falsely imply a successful commit.</p>
+<p>For a Next.js and FastAPI monorepo, keep enforcement close to the service that owns the operation. The CLI can validate arguments for usability, but a server-side policy check still needs to run for every request. Otherwise, another client can bypass the CLI and call the same endpoint directly.</p>
+<h2>FAQ</h2>
+<h3>Can a tenant ID in the tool call be trusted if the agent is authenticated?</h3>
+<p>No. Authentication establishes which principal made a request; it does not prove that the principal may act on every tenant ID it supplies. Derive or verify tenant scope on the server for every resource access.</p>
+<h3>Should every agent action require human approval?</h3>
+<p>No. Read-only and low-impact actions may run under narrowly scoped permissions. Require approval where an action is destructive, financially consequential, or externally visible, and bind the approval to the specific proposed change.</p>
+<h3>What should the audit log store when a request is denied?</h3>
+<p>Record the principal, effective tenant scope, attempted operation, decision, and correlation identifier. Do not copy secrets or full customer payloads into the log.</p>
+<p>A practical next step is to choose one agent-facing endpoint and map its access boundaries. Before granting access, write down the principal and tenant scope. Add the allowed action and approval condition, then list the audit fields.</p>
+<p>Test a request that deliberately names another tenant. If the server cannot explain why it denied that request, operational access is not ready. Keep this checklist for future reviews of the endpoint or its permissions.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Enjoyed this? Sponsor on GitHub &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/agent-native-cli-tenant-boundaries/id/">Baca dalam Bahasa Indonesia</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>
