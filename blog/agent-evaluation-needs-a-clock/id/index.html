@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluasi AI Coding Agent Butuh Batas Waktu, Bukan Cerita Sabotase — Field Notes</title>
+<meta name="description" content="Evaluasi AI coding agent bisa salah arah kalau timeout dianggap sebagai nilai kualitas. Pisahkan durasi, hasil yang selesai, dan output yang sudah diverifikasi sebelum mengubah prompt atau kebijakan rollout.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/agent-evaluation-needs-a-clock/id/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Evaluasi AI Coding Agent Butuh Batas Waktu, Bukan Cerita Sabotase — Field Notes">
+<meta property="og:description" content="Evaluasi AI coding agent bisa salah arah kalau timeout dianggap sebagai nilai kualitas. Pisahkan durasi, hasil yang selesai, dan output yang sudah diverifikasi sebelum mengubah prompt atau kebijakan rollout.">
+<meta property="og:url" content="https://aditf.com/blog/agent-evaluation-needs-a-clock/id/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://aditf.com/blog/agent-evaluation-needs-a-clock/og.id.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Evaluasi AI Coding Agent Butuh Batas Waktu, Bukan Cerita Sabotase — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Evaluasi AI Coding Agent Butuh Batas Waktu, Bukan Cerita Sabotase — Field Notes">
+<meta name="twitter:description" content="Evaluasi AI coding agent bisa salah arah kalau timeout dianggap sebagai nilai kualitas. Pisahkan durasi, hasil yang selesai, dan output yang sudah diverifikasi sebelum mengubah prompt atau kebijakan rollout.">
+<meta name="twitter:image" content="https://aditf.com/blog/agent-evaluation-needs-a-clock/og.id.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="AI coding agent evaluation, Claude Code task framing study, agent timeout measurement, coding agent benchmark, multi-agent workflow reliability">
+<meta property="article:published_time" content="2026-11-30T00:00:00+00:00">
+<meta property="article:tag" content="ai-agents">
+<meta property="article:tag" content="evaluation">
+<meta property="article:tag" content="developer-tools">
+<meta property="article:tag" content="reliability">
+<meta property="article:tag" content="llm">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Evaluasi AI Coding Agent Butuh Batas Waktu, Bukan Cerita Sabotase", "description": "Evaluasi AI coding agent bisa salah arah kalau timeout dianggap sebagai nilai kualitas. Pisahkan durasi, hasil yang selesai, dan output yang sudah diverifikasi sebelum mengubah prompt atau kebijakan rollout.", "datePublished": "2026-11-30T00:00:00+00:00", "dateModified": "2026-11-30T00:00:00+00:00", "inLanguage": "id-ID", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/agent-evaluation-needs-a-clock/id/"}, "keywords": "AI coding agent evaluation, Claude Code task framing study, agent timeout measurement, coding agent benchmark, multi-agent workflow reliability", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 963, "image": ["https://aditf.com/blog/agent-evaluation-needs-a-clock/og.id.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/agent-evaluation-needs-a-clock/", "inLanguage": "en-US"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Apakah timeout berarti kode yang dibuat agent pasti buruk?", "acceptedAnswer": {"@type": "Answer", "text": "Nggak. Artinya run mencapai batas waktunya. Kalau ada artifact yang tersimpan, tes secara terpisah dan catat apakah hasilnya lolos, gagal, atau belum lengkap. Dalam studi KernelBench, lima kernel dari sesi timeout lolos, tapi sampelnya kecil dan bukan jaminan timeout selalu aman."}}, {"@type": "Question", "name": "Apa studi ini membuktikan task framing bikin Claude Code bekerja lebih lama?", "acceptedAnswer": {"@type": "Answer", "text": "Studi itu mencatat lebih banyak turn dan command pada sebagian run kernel yang diberi framing, serta lebih banyak timeout di eksperimen awal. Penulis menyebut risetnya preliminary dan belum tahu tambahan langkah itu dipakai untuk apa. Anggap ini pengamatan pada tugas tersebut, bukan bukti motif atau efek universal."}}, {"@type": "Question", "name": "Kalau agent timeout, sebaiknya budget langsung ditambah?", "acceptedAnswer": {"@type": "Answer", "text": "Belum tentu. Periksa artifact yang tersimpan, hasil benchmark, dan log tiap tahap dulu. Menambah batas waktu bisa membantu kalau kerja yang berguna belum selesai. Tapi itu tidak akan memperbaiki output yang invalid atau harness verifikasi yang rusak."}}]}</script>
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/agent-evaluation-needs-a-clock/">
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/agent-evaluation-needs-a-clock/id/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/agent-evaluation-needs-a-clock/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>30 Nov 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">5 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>ID</span>
+    </div>
+    <h1 class="post__title">Evaluasi AI Coding Agent Butuh Batas Waktu, Bukan Cerita Sabotase</h1>
+    <div class="post__tags"><span>ai-agents</span><span>evaluation</span><span>developer-tools</span><span>reliability</span><span>llm</span></div>
+    <div class="post__content reveal is-visible">
+<p>Dua run bisa menghasilkan headline yang bertolak belakang: “kodenya lebih buruk” atau “kualitasnya sama, cuma waktunya lebih lama.” Ini alasan evaluasi AI coding agent perlu mencatat waktu, selain skor kualitas. Timeout saja belum menjelaskan apakah output-nya buruk atau hasil yang berguna belum selesai.</p>
+<p>Gue menjalankan workflow dengan agent coding, quality assurance (QA), dan review. Yang gue butuhkan bukan menebak motif agent, tapi melihat hasil tiap tahap dan handoff-nya. Tambahan turn bukan bukti agent sedang sabotase, teliti, atau punya niat tertentu. Itu cuma aktivitas yang kelihatan, dalam tugas, prompt, dan jatah waktu tertentu.</p>
+<h2>Apa yang sebenarnya diuji dalam studi task framing Claude Code?</h2>
+<p>Penulis studi task framing Claude Code melaporkan 295 sesi dengan satu model, Claude Opus 5.5. Ada dua tipe tugas:</p>
+<ul>
+<li>optimasi kernel GPU (graphics processing unit) lewat KernelBench,</li>
+<li>memperbaiki bug yang sengaja ditanam di nanoGPT.</li>
+</ul>
+<p>Paper-nya menyebut riset ini masih preliminary. Penulis juga bilang belum bisa memastikan tambahan langkah itu dipakai untuk apa. Jadi, jumlah langkah menunjukkan perilaku yang terukur, bukan alasannya.</p>
+<p>Angka KernelBench berubah ketika eksperimennya diperluas. Dalam uji awal pada delapan arsitektur, proporsi yang lolos turun dari 0,92 ke 0,69 antar-kondisi prompt.</p>
+<p>Di rerun held-out dengan 36 arsitektur, selisih yang dilaporkan 7%. Interval kepercayaan 95%-nya dari −25 sampai +11 poin persentase, jadi masih mencakup kemungkinan tidak ada perubahan. Hasil pertama layak ditelusuri. Rerun yang lebih besar belum cukup untuk menyebut penurunan kualitas sebagai kesimpulan final.</p>
+<p>Tugas satunya memberi pembanding yang menarik. Dari seluruh 81 sesi nanoGPT, agent menemukan fix yang ditanam dan mencapai validation loss yang sama, yaitu 1.461. Kondisi framing memakai 19% lebih banyak turn. Median waktunya tetap sekitar 91–92 detik.</p>
+<p>Tambahan turn tidak membuat hasil akhirnya lebih buruk di sini. Tapi satu benchmark belum mewakili perilaku agent di semua repo atau model.</p>
+<h2>Gimana evaluasi AI coding agent mengukur timeout?</h2>
+<p>Detail KernelBench yang paling berguna buat operasional mungkin batas waktunya. Dalam eksperimen awal, kondisi full framing mencapai batas 1.200 detik pada 39% sesi. Kondisi prompt plain ada di 5%. Kalau dashboard kita otomatis mencatat semua sesi yang kena batas sebagai kegagalan kualitas, dua kejadian berbeda tercampur: output buruk dan pekerjaan yang belum tuntas.</p>
+<p>Peneliti memeriksa kernel yang tersimpan dari sesi timeout. Lima dari tujuh lolos. Angka itu bukan bukti bahwa lima lainnya pasti berhasil kalau diberi waktu tambahan.</p>
+<p>Deadline tetap relevan. Catat timeout terpisah dari kualitas artifact. Kernel valid yang tersimpan di run belum selesai memberi sinyal berbeda dari kernel yang gagal validasi.</p>
+<p>Studi itu juga melaporkan kode dan command sekitar seperempat lebih banyak pada run kernel yang diberi cue. Tingkat kegagalan command tidak ikut naik. Penulis menyebut pengecekan tambahan sebagai salah satu kemungkinan penjelasan. Mekanismenya belum terbukti, jadi jangan diubah jadi klaim tentang apa yang “diinginkan” model.</p>
+<p>Seorang karyawan Anthropic membalas di diskusi Hacker News. Ia bilang reproduksi internal mereka tidak menemukan penurunan kualitas yang jelas setelah timeout dikeluarkan, dengan hasil serupa pada budget 20 dan 45 menit. Ini konteks yang berguna, tapi statusnya tetap balasan dalam diskusi, bukan konfirmasi independen untuk klaim luas. Cantumkan sumber dan batas klaimnya.</p>
+<h2>Ubah coding agent benchmark jadi pengukuran workflow</h2>
+<p>Kalau bikin evaluasi coding agent untuk dipakai sehari-hari, gue akan menyimpan metrik ini sebagai field terpisah, bukan satu badge hijau atau merah:</p>
+<ul>
+<li><strong>Budget dan waktu aktual.</strong> Catat batas waktu serta durasi run supaya status timeout punya konteks.</li>
+<li><strong>Turn dan tool call.</strong> Tunjukkan aktivitas agent tanpa menganggap banyak aktivitas berarti kualitasnya tinggi.</li>
+<li><strong>Status timeout.</strong> Bedakan deadline tercapai dari tugas yang selesai dan tervalidasi.</li>
+<li><strong>Kualitas artifact.</strong> Jalankan test atau benchmark terhadap output yang tersimpan. Sertakan output dari run timeout jika memang valid untuk diuji.</li>
+<li><strong>Verifikasi independen.</strong> Minta evaluator lain mengulang pengecekan, jangan hanya mengandalkan rangkuman agent coding.</li>
+</ul>
+<p>Setelah itu, telusuri jalur gagalnya. Apakah run menghasilkan artifact parsial yang valid? Apakah verifikasi gagal? Atau memang tidak ada output yang bisa dipakai?</p>
+<p>Pemisahan ini membantu tim memilih antara menambah budget, memperbaiki harness evaluasi, atau menyelidiki regresi kualitas yang nyata.</p>
+<p>Dalam workflow multi-agent, tempelkan metrik ke agent yang menjalankan tiap tahap. Agent coding bisa membuat artifact, lalu agent QA mengetesnya dan agent review memeriksa patch. Kalau hasil akhirnya gagal, cek hasil per tahap sebelum menyalahkan model atau prompt. Cara ini membantu reliability workflow multi-agent tanpa menganggap studi tunggal tadi pasti berlaku pada stack kita.</p>
+<h2>Deadline bagian dari kontrak evaluasi</h2>
+<p>Kesimpulan gue sederhana: tampilkan deadline bersebelahan dengan skor. Evaluasi yang menyembunyikan budget waktu gampang bikin orang salah mengira batas jadwal sebagai batas kemampuan. Ini makin rawan kalau sesi yang timeout masih menyisakan hasil yang bisa dites.</p>
+<p>Di eksperimen coding agent berikutnya, kunci task dan prompt-nya. Laporkan metrik ini secara terpisah:</p>
+<ul>
+<li>budget dan waktu aktual,</li>
+<li>jumlah turn dan tool call,</li>
+<li>tingkat timeout,</li>
+<li>skor artifact,</li>
+<li>hasil verifikasi independen.</li>
+</ul>
+<p>Kalau kualitas berubah, data ini membantu kita melacak tahap yang bermasalah. Kalau selisihnya terutama berasal dari timeout, berarti yang perlu dibahas budget atau workflow-nya, bukan motif agent.</p>
+<h2>FAQ Teknis</h2>
+<h3>Apakah timeout berarti kode yang dibuat agent pasti buruk?</h3>
+<p>Nggak. Artinya run mencapai batas waktunya. Kalau ada artifact yang tersimpan, tes secara terpisah dan catat apakah hasilnya lolos, gagal, atau belum lengkap. Dalam studi KernelBench, lima kernel dari sesi timeout lolos, tapi sampelnya kecil dan bukan jaminan timeout selalu aman.</p>
+<h3>Apa studi ini membuktikan task framing bikin Claude Code bekerja lebih lama?</h3>
+<p>Studi itu mencatat lebih banyak turn dan command pada sebagian run kernel yang diberi framing, serta lebih banyak timeout di eksperimen awal. Penulis menyebut risetnya preliminary dan belum tahu tambahan langkah itu dipakai untuk apa. Anggap ini pengamatan pada tugas tersebut, bukan bukti motif atau efek universal.</p>
+<h3>Kalau agent timeout, sebaiknya budget langsung ditambah?</h3>
+<p>Belum tentu. Periksa artifact yang tersimpan, hasil benchmark, dan log tiap tahap dulu. Menambah batas waktu bisa membantu kalau kerja yang berguna belum selesai. Tapi itu tidak akan memperbaiki output yang invalid atau harness verifikasi yang rusak.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Suka artikel ini? Dukung via GitHub Sponsors &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/agent-evaluation-needs-a-clock/">Read in English</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>

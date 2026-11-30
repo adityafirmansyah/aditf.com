@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://aditf.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>AI Coding Agent Evaluation Needs a Clock, Not a Sabotage Story</title>
+      <link>https://aditf.com/blog/agent-evaluation-needs-a-clock/</link>
+      <guid isPermaLink="true">https://aditf.com/blog/agent-evaluation-needs-a-clock/</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
+      <description>AI coding agent evaluation gets misleading when a timeout looks like a quality verdict. Separate elapsed time, completed work, and verified output before changing prompts or rollout policy.</description>
+      <enclosure url="" length="0" type="text/html"/>
+      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/agent-evaluation-needs-a-clock/id/"/>
+    </item>
+    <item>
       <title>Agent-Native CLI Security Starts at the Tenant Boundary</title>
       <link>https://aditf.com/blog/agent-native-cli-tenant-boundaries/</link>
       <guid isPermaLink="true">https://aditf.com/blog/agent-native-cli-tenant-boundaries/</guid>
@@ -176,15 +185,6 @@
       <description>PostHog ran DuckDB as a multi-tenant warehouse for five months, then scrapped it. The lesson is about where a single-node engine stops being a bargain.</description>
       <enclosure url="" length="0" type="text/html"/>
       <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/posthog-duckdb-46-vcpu-pod-trap/id/"/>
-    </item>
-    <item>
-      <title>PostgreSQL 19 Is Late Because Finding Bugs Got Cheap</title>
-      <link>https://aditf.com/blog/postgres-19-verification-bottleneck/</link>
-      <guid isPermaLink="true">https://aditf.com/blog/postgres-19-verification-bottleneck/</guid>
-      <pubDate>Mon, 02 Nov 2026 00:00:00 +0000</pubDate>
-      <description>PostgreSQL 19 slid to November 19 and lost three features late in beta. The cause is not worse code. Naming a defect got cheap while verifying one stayed human work.</description>
-      <enclosure url="" length="0" type="text/html"/>
-      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/postgres-19-verification-bottleneck/id/"/>
     </item>
   </channel>
 </rss>
