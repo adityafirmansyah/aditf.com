@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Hosted Coding Agents Need Small Workflows — Field Notes</title>
+<meta name="description" content="Self-hosted coding agents can automate real engineering work, but a bounded, reviewable workflow beats a bespoke software factory unless the factory measurably reduces toil.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/self-hosted-agents-small-workflows/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Self-Hosted Coding Agents Need Small Workflows — Field Notes">
+<meta property="og:description" content="Self-hosted coding agents can automate real engineering work, but a bounded, reviewable workflow beats a bespoke software factory unless the factory measurably reduces toil.">
+<meta property="og:url" content="https://aditf.com/blog/self-hosted-agents-small-workflows/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://aditf.com/blog/self-hosted-agents-small-workflows/og.en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Self-Hosted Coding Agents Need Small Workflows — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-Hosted Coding Agents Need Small Workflows — Field Notes">
+<meta name="twitter:description" content="Self-hosted coding agents can automate real engineering work, but a bounded, reviewable workflow beats a bespoke software factory unless the factory measurably reduces toil.">
+<meta name="twitter:image" content="https://aditf.com/blog/self-hosted-agents-small-workflows/og.en.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="self-hosted coding agents, AI agent workflow, software factory automation, secure agent orchestration, human-in-the-loop development">
+<meta property="article:published_time" content="2026-12-01T00:00:00+00:00">
+<meta property="article:tag" content="ai-agents">
+<meta property="article:tag" content="self-hosting">
+<meta property="article:tag" content="software-engineering">
+<meta property="article:tag" content="devops">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Self-Hosted Coding Agents Need Small Workflows", "description": "Self-hosted coding agents can automate real engineering work, but a bounded, reviewable workflow beats a bespoke software factory unless the factory measurably reduces toil.", "datePublished": "2026-12-01T00:00:00+00:00", "dateModified": "2026-12-01T00:00:00+00:00", "inLanguage": "en-US", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/self-hosted-agents-small-workflows/"}, "keywords": "self-hosted coding agents, AI agent workflow, software factory automation, secure agent orchestration, human-in-the-loop development", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 1038, "image": ["https://aditf.com/blog/self-hosted-agents-small-workflows/og.en.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/self-hosted-agents-small-workflows/id/", "inLanguage": "id-ID"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What should determine whether an agent gets its own virtual machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. Kudryavtsev uses disposable project VMs as part of his isolation model. The right boundary depends on what the agent can access and what damage a compromised environment could do. Start from the threat model and likely impact."}}, {"@type": "Question", "name": "Can an agent safely deploy after its pull request passes tests?", "acceptedAnswer": {"@type": "Answer", "text": "Passing tests alone cannot grant deployment authority. Keep production credentials separate and define who approves the deploy. Tests reduce uncertainty; accountability remains with the people operating the system."}}, {"@type": "Question", "name": "What should we measure before adding more automation?", "acceptedAnswer": {"@type": "Answer", "text": "Track accepted outcomes, rework, and human review time against the manual baseline. Also record failures that cross the workflow’s intended boundary. More generated pull requests alone say little about delivery value."}}]}</script>
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/self-hosted-agents-small-workflows/id/">
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/self-hosted-agents-small-workflows/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/self-hosted-agents-small-workflows/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>01 Dec 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">5 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>EN</span>
+    </div>
+    <h1 class="post__title">Self-Hosted Coding Agents Need Small Workflows</h1>
+    <div class="post__tags"><span>ai-agents</span><span>self-hosting</span><span>software-engineering</span><span>devops</span></div>
+    <div class="post__content reveal is-visible">
+<p>Self-hosted coding agents are useful when they take a repeatable unit of work off an engineer’s plate. They become a liability when we build a miniature company around them before we can show what work they finish. My default is a small workflow with clear permissions and a human at the boundary where risk changes.</p>
+<p>That distinction matters in the recent “software factory” discussion. Dmitry Kudryavtsev’s November 29 write-up describes an always-on, self-hosted agent setup.</p>
+<p>The Hacker News thread had 103 points and 42 comments at the December 1 scan. That signals interest and debate, but says little about whether a factory fits every team.</p>
+<h2>Self-hosted coding agents need a bounded workflow</h2>
+<p>Kudryavtsev’s setup has useful engineering ideas: isolated development machines, separated service and runner networks, proxied agent application programming interface (API) keys, and production credentials kept outside development. Those are security boundaries enforced by infrastructure. A prompt asking an agent to avoid secrets cannot enforce that boundary.</p>
+<p>The task path is explicit, too. A Forgejo issue can move through research, plan, and implementation stages.</p>
+<p>Recurring jobs run with fewer privileges and send proposed outputs through a verifier. The operator can inspect sessions, steer an agent, review changes, and approve main-branch deployment.</p>
+<p>I like the separation of duties. I would avoid copying the whole stack just because it is technically interesting. Kudryavtsev notes the maintenance surface himself: custom orchestration, provisioning, network rules, and services need care.</p>
+<p>A system that saves minutes per task but creates a second platform to maintain may simply relocate the toil.</p>
+<h2>What should an AI agent workflow automate?</h2>
+<p>Start with a work unit that already has a crisp definition of done. Good candidates include investigating a test failure, preparing a documentation update, or implementing a small issue with reproducible checks.</p>
+<p>“Improve the product” is too vague to define a task. It is a way to discover that your agent has been busy for an hour and nobody knows what success looks like.</p>
+<p>For each workflow, write down:</p>
+<ul>
+<li><strong>Input:</strong> the issue, repository state, and context the agent may use.</li>
+<li><strong>Allowed output:</strong> for example, a proposed branch or draft pull request.</li>
+<li><strong>Checks:</strong> tests and policy validations that must pass before review.</li>
+<li><strong>Stop point:</strong> the decision that requires a human to continue.</li>
+</ul>
+<p>This is the practical core of AI agent workflow design. Scope the job before adding a scheduler, dashboard, or fleet manager.</p>
+<p>If one issue template and a continuous integration check cover the use case, that is a good system. A factory-shaped logo adds nothing.</p>
+<h2>Secure agent orchestration means separating authority</h2>
+<p>Kudryavtsev’s article shows why self-hosting alone is insufficient for agent security. Infrastructure limits what a compromised or misdirected agent can reach.</p>
+<p>His development virtual machines (VMs) are separated from service infrastructure. The continuous integration (CI) runner is isolated, while deployment keys sit in Semaphore rather than Forgejo secrets available to development jobs. API keys are proxied instead of stored in each VM.</p>
+<p>The exact products matter less than the boundary. Code-editing authority and production deployment rights are separate privileges. A recurring job reading external or unvalidated input warrants fewer permissions than a human-authored issue.</p>
+<p>Keep credentials and deployment authority outside the agent’s working environment, then make the approved transition explicit.</p>
+<p>I have used Hermes for multi-agent workflows. That experience makes security boundaries concrete in my work on Dagango.com’s multi-tenant Next.js and FastAPI monorepo. Changes to data access need tests for tenant isolation, and an agent’s patch still needs review.</p>
+<h2>Human-in-the-loop development needs a real stop point</h2>
+<p>“Human in the loop” means more than a checkbox beside a workflow diagram. The human needs enough information to judge the change, and authority to stop it. In Kudryavtsev’s flow, work lands through issues and pull requests, sessions remain inspectable, and main-branch deploys wait for review and approval.</p>
+<p>That is a more useful measure than PR volume. Count outcomes that survive review and the review effort they consume. A hundred generated changes have little value if someone spends the week sorting them.</p>
+<p>One recurring task that reliably produces a small, verifiable patch may be worth keeping.</p>
+<p>Before expanding an agent workflow, compare it with the manual baseline:</p>
+<ul>
+<li>How often is the proposed output accepted without substantial rework?</li>
+<li>How much engineer time does review and correction take?</li>
+<li>What is the blast radius if the agent or verifier is wrong?</li>
+</ul>
+<p>If you cannot answer those questions, add measurement before adding more orchestration. Interest on Hacker News is a useful prompt to inspect the idea. Your repository needs to supply the evidence.</p>
+<h2>Keep project knowledge in the repository</h2>
+<p>Kudryavtsev stores short project guidance in <code>AGENTS.md</code> and longer material in versioned Markdown under <code>docs/</code>. That choice makes sense for disposable development machines: the conventions an agent should follow survive a VM rebuild. A repository is also a place teammates can review and update those rules.</p>
+<p>Keep the guidance actionable. Put stable commands, architecture constraints, and tenant-safety expectations where both engineers and agents can find them.</p>
+<p>Keep the file focused on reusable guidance rather than a diary of every session. Attach important rules to checks when possible; prose alone cannot enforce a boundary.</p>
+<p>My takeaway is simple: earn the factory one workflow at a time. Choose a narrow task, give it only the permissions it needs, make its output reviewable, and measure accepted results against the manual process. Expand only when the numbers and the security model both hold up.</p>
+<h2>FAQ</h2>
+<h3>What should determine whether an agent gets its own virtual machine?</h3>
+<p>No. Kudryavtsev uses disposable project VMs as part of his isolation model. The right boundary depends on what the agent can access and what damage a compromised environment could do. Start from the threat model and likely impact.</p>
+<h3>Can an agent safely deploy after its pull request passes tests?</h3>
+<p>Passing tests alone cannot grant deployment authority. Keep production credentials separate and define who approves the deploy. Tests reduce uncertainty; accountability remains with the people operating the system.</p>
+<h3>What should we measure before adding more automation?</h3>
+<p>Track accepted outcomes, rework, and human review time against the manual baseline. Also record failures that cross the workflow’s intended boundary. More generated pull requests alone say little about delivery value.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Enjoyed this? Sponsor on GitHub &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/self-hosted-agents-small-workflows/id/">Baca dalam Bahasa Indonesia</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>

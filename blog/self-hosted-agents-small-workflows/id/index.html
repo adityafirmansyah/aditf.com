@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Hosted Coding Agents Butuh Workflow Kecil yang Jelas — Field Notes</title>
+<meta name="description" content="Self-hosted coding agents bisa bantu kerja engineering yang berulang, asal alurnya punya batas akses, hasil yang bisa direview, dan ukuran keberhasilan yang nyata.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/self-hosted-agents-small-workflows/id/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Self-Hosted Coding Agents Butuh Workflow Kecil yang Jelas — Field Notes">
+<meta property="og:description" content="Self-hosted coding agents bisa bantu kerja engineering yang berulang, asal alurnya punya batas akses, hasil yang bisa direview, dan ukuran keberhasilan yang nyata.">
+<meta property="og:url" content="https://aditf.com/blog/self-hosted-agents-small-workflows/id/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://aditf.com/blog/self-hosted-agents-small-workflows/og.id.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Self-Hosted Coding Agents Butuh Workflow Kecil yang Jelas — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-Hosted Coding Agents Butuh Workflow Kecil yang Jelas — Field Notes">
+<meta name="twitter:description" content="Self-hosted coding agents bisa bantu kerja engineering yang berulang, asal alurnya punya batas akses, hasil yang bisa direview, dan ukuran keberhasilan yang nyata.">
+<meta name="twitter:image" content="https://aditf.com/blog/self-hosted-agents-small-workflows/og.id.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="self-hosted coding agents, AI agent workflow, software factory automation, secure agent orchestration, human-in-the-loop development">
+<meta property="article:published_time" content="2026-12-01T00:00:00+00:00">
+<meta property="article:tag" content="ai-agents">
+<meta property="article:tag" content="self-hosting">
+<meta property="article:tag" content="software-engineering">
+<meta property="article:tag" content="devops">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Self-Hosted Coding Agents Butuh Workflow Kecil yang Jelas", "description": "Self-hosted coding agents bisa bantu kerja engineering yang berulang, asal alurnya punya batas akses, hasil yang bisa direview, dan ukuran keberhasilan yang nyata.", "datePublished": "2026-12-01T00:00:00+00:00", "dateModified": "2026-12-01T00:00:00+00:00", "inLanguage": "id-ID", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/self-hosted-agents-small-workflows/id/"}, "keywords": "self-hosted coding agents, AI agent workflow, software factory automation, secure agent orchestration, human-in-the-loop development", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 943, "image": ["https://aditf.com/blog/self-hosted-agents-small-workflows/og.id.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/self-hosted-agents-small-workflows/", "inLanguage": "en-US"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Apakah setiap agent self-hosted harus jalan di virtual machine sendiri?", "acceptedAnswer": {"@type": "Answer", "text": "Jawabannya belum tentu. Kudryavtsev memakai VM project yang bisa dibuang sebagai bagian dari model isolasinya. Batas yang dibutuhkan bergantung pada akses agent dan dampak kalau lingkungannya kompromi. Tentukan ancaman yang mau dihadapi dulu, baru pilih jumlah VM."}}, {"@type": "Question", "name": "Kalau test pull request lolos, bolehkah agent langsung deploy?", "acceptedAnswer": {"@type": "Answer", "text": "Test yang lolos belum otomatis memberi agent hak deploy. Simpan credential production secara terpisah dan tentukan siapa yang menyetujui deploy. Test membantu mengurangi risiko, tetapi keputusan akhirnya tetap punya pemilik."}}, {"@type": "Question", "name": "Apa yang perlu diukur sebelum menambah automation?", "acceptedAnswer": {"@type": "Answer", "text": "Bandingkan output yang diterima, pekerjaan ulang, dan waktu review manusia dengan baseline manual. Catat juga kegagalan yang melewati batas workflow. Jumlah pull request yang dihasilkan saja belum menggambarkan nilai delivery."}}]}</script>
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/self-hosted-agents-small-workflows/">
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/self-hosted-agents-small-workflows/id/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/self-hosted-agents-small-workflows/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>01 Dec 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">5 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>ID</span>
+    </div>
+    <h1 class="post__title">Self-Hosted Coding Agents Butuh Workflow Kecil yang Jelas</h1>
+    <div class="post__tags"><span>ai-agents</span><span>self-hosting</span><span>software-engineering</span><span>devops</span></div>
+    <div class="post__content reveal is-visible">
+<p>Gue lebih pilih workflow kecil yang jelas daripada buru-buru membangun software factory sendiri.</p>
+<p>Self-hosted coding agents memang bisa ngambil kerja berulang dari engineer, tapi setup yang kelihatan canggih belum tentu bikin perubahan lebih cepat sampai production. Ukur dulu kerja apa yang benar-benar selesai.</p>
+<p>Tulisan Dmitry Kudryavtsev pada 29 November soal sistem agent self-hosted yang selalu aktif memantik diskusi menarik. Saat brief ini dipindai pada 1 Desember, thread Hacker News-nya mencatat 103 poin dan 42 komentar.</p>
+<p>Angka itu memang nunjukin minat dan debatnya ramai, tapi belum menjawab apakah factory cocok buat semua tim.</p>
+<h2>Self-hosted coding agents perlu workflow dengan batas yang jelas</h2>
+<p>Ada beberapa keputusan teknis di setup Kudryavtsev yang menurut gue layak diperhatikan.</p>
+<p>Mesin virtual (virtual machine/VM) development dipisah dari jaringan service. Runner Continuous Integration and Continuous Delivery (CI/CD) ditempatkan di jaringan terisolasi, dan application programming interface (API) key agent lewat proxy. Credential production juga nggak ditaruh di lingkungan development.</p>
+<p>Pemisahan ini penting karena prompt nggak bisa jadi security boundary. Kalau agent kebobolan atau salah jalan, infrastrukturnya yang seharusnya membatasi akses. Jangan cuma berharap model bakal patuh.</p>
+<p>Alur kerjanya pun bisa diperiksa. Issue Forgejo diberi tahap research, plan, atau implement.</p>
+<p>Job terjadwal jalan dengan privilege lebih rendah dan hasilnya diperiksa lewat verifier. Operator bisa melihat sesi agent, ikut mengarahkan, lalu menyetujui deploy ke branch utama.</p>
+<p>Tapi, gue nggak akan menyalin semua komponennya mentah-mentah. Kudryavtsev sendiri menjelaskan banyak bagian yang harus dirawat: provisioning, aturan jaringan, service, sampai orchestration buatan sendiri.</p>
+<p>Sistem yang ngirit waktu per task tapi bikin platform kedua buat dirawat bisa jadi cuma mindahin toil ke tempat lain.</p>
+<h2>Pekerjaan apa yang cocok masuk AI agent workflow?</h2>
+<p>Mulai dari tugas yang definisi selesainya sudah konkret. Misalnya, menyelidiki test yang gagal, memperbarui dokumentasi, atau menangani issue kecil dengan check yang bisa diulang.</p>
+<p>"Bikin produk lebih baik" terlalu kabur buat jadi definisi task. Itu cara cepat buat mendapati agent sudah kerja sejam, tapi nggak ada yang tahu ukuran suksesnya.</p>
+<p>Sebelum nambah scheduler atau dashboard, tulis batas kerja dalam bahasa yang bisa dicek:</p>
+<ul>
+<li><strong>Input:</strong> issue, kondisi repository, dan konteks yang boleh dipakai.</li>
+<li><strong>Output:</strong> misalnya branch usulan atau draft pull request.</li>
+<li><strong>Validasi:</strong> test dan policy yang harus lolos sebelum review.</li>
+<li><strong>Titik berhenti:</strong> keputusan yang tetap harus diambil manusia.</li>
+</ul>
+<p>Bikin branch usulan mungkin sudah cukup. Kalau satu template issue dan check Continuous Integration (CI) memenuhi kebutuhan, itu sistem yang bagus. Tambahan factory cuma masuk akal kalau mengatasi masalah yang nyata.</p>
+<h2>Secure agent orchestration dimulai dari batas akses</h2>
+<p>Alasannya jelas: self-hosting saja belum bikin agent aman. Infrastruktur menentukan sejauh mana agent yang salah arah bisa menjangkau sistem kita.</p>
+<p>VM development terpisah dari infrastruktur service. Runner CI ditempatkan di VLAN sendiri, sementara key deploy production disimpan di Semaphore. Job development nggak bisa mengakses secret Forgejo itu.</p>
+<p>Hak untuk mengubah code beda dari hak deploy ke production. Job berkala yang menerima input luar tanpa validasi perlu akses lebih sedikit daripada issue buatan manusia.</p>
+<p>Gue juga pakai Hermes untuk workflow multi-agent. Pengalaman itu bikin batas keamanan terasa nyata saat mengerjakan Dagango.com, monorepo Next.js dan FastAPI multi-tenant kami. Perubahan akses data perlu test isolasi tenant, dan patch dari agent tetap perlu direview.</p>
+<p>Jangan kasih agent akses ke credential atau kewenangan deploy hanya karena implementasi awalnya terasa praktis. Approval harus jelas sebelum perubahan berpindah dari usulan ke production.</p>
+<h2>Human-in-the-loop development perlu titik berhenti yang nyata</h2>
+<p>Istilah human-in-the-loop nggak berguna kalau engineer cuma muncul di diagram. Reviewer perlu paham perubahan yang diajukan dan punya kuasa untuk menghentikannya.</p>
+<p>Di workflow Kudryavtsev, tugas masuk lewat issue dan pull request. Sesi agent bisa diperiksa, sementara deploy branch utama menunggu review dan approval.</p>
+<p>Jangan pakai jumlah pull request sebagai ukuran sukses. Catat output yang diterima dan waktu yang habis buat review atau perbaikan. Seratus PR hasil agent tetap merepotkan kalau tim perlu seminggu buat memilahnya.</p>
+<p>Satu pekerjaan berkala yang rutin menghasilkan patch kecil dan terverifikasi layak dipertahankan.</p>
+<p>Sebelum memperbesar workflow, bandingkan hasilnya dengan cara manual:</p>
+<ul>
+<li>Seberapa sering output diterima tanpa perubahan besar?</li>
+<li>Berapa lama waktu engineer habis untuk review dan perbaikan?</li>
+<li>Seberapa besar dampak kalau agent atau verifier salah?</li>
+</ul>
+<p>Kalau belum ada jawaban, ukur dulu sebelum menambah orchestration. Diskusi Hacker News bisa jadi pemicu untuk mengecek idenya, tapi bukti manfaatnya harus datang dari repository dan tim kita sendiri.</p>
+<h2>Simpan pengetahuan project di repository</h2>
+<p>Kudryavtsev menyimpan panduan ringkas project di <code>AGENTS.md</code> dan dokumen panjang di Markdown dalam <code>docs/</code>. Dengan begitu, VM development yang dibangun ulang nggak menghapus konvensi yang agent butuhkan. Tim juga bisa review aturan itu di repository.</p>
+<p>Panduan itu perlu berisi hal praktis, seperti command penting, batas arsitektur, dan aturan keamanan tenant. Catatan tiap sesi agent nggak perlu disalin semua; pilih informasi yang bakal kepakai lagi.</p>
+<p>Menurut gue, jangan langsung merakit factory besar. Uji satu workflow dulu, hitung manfaatnya, lalu perluas kalau hasil dan batas keamanannya jelas.</p>
+<p>Pilih task sempit yang aksesnya terbatas dan hasilnya bisa direview. Bandingkan output yang diterima dengan proses manual sebelum menambah automation.</p>
+<h2>FAQ Teknis</h2>
+<h3>Apakah setiap agent self-hosted harus jalan di virtual machine sendiri?</h3>
+<p>Jawabannya belum tentu. Kudryavtsev memakai VM project yang bisa dibuang sebagai bagian dari model isolasinya. Batas yang dibutuhkan bergantung pada akses agent dan dampak kalau lingkungannya kompromi. Tentukan ancaman yang mau dihadapi dulu, baru pilih jumlah VM.</p>
+<h3>Kalau test pull request lolos, bolehkah agent langsung deploy?</h3>
+<p>Test yang lolos belum otomatis memberi agent hak deploy. Simpan credential production secara terpisah dan tentukan siapa yang menyetujui deploy. Test membantu mengurangi risiko, tetapi keputusan akhirnya tetap punya pemilik.</p>
+<h3>Apa yang perlu diukur sebelum menambah automation?</h3>
+<p>Bandingkan output yang diterima, pekerjaan ulang, dan waktu review manusia dengan baseline manual. Catat juga kegagalan yang melewati batas workflow. Jumlah pull request yang dihasilkan saja belum menggambarkan nilai delivery.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Suka artikel ini? Dukung via GitHub Sponsors &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/self-hosted-agents-small-workflows/">Read in English</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>
