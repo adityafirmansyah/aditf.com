@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux cgroup TCP throttling: saat download nginx melambat sendiri — Field Notes</title>
+<meta name="description" content="Linux cgroup TCP throttling bisa bikin satu service melambat meski counter host terlihat normal. Gue bahas cara melacak gejalanya dari nginx sampai reclaim kernel dan metrik per-cgroup.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/linux-cgroup-tcp-throttling/id/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Linux cgroup TCP throttling: saat download nginx melambat sendiri — Field Notes">
+<meta property="og:description" content="Linux cgroup TCP throttling bisa bikin satu service melambat meski counter host terlihat normal. Gue bahas cara melacak gejalanya dari nginx sampai reclaim kernel dan metrik per-cgroup.">
+<meta property="og:url" content="https://aditf.com/blog/linux-cgroup-tcp-throttling/id/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://aditf.com/blog/linux-cgroup-tcp-throttling/og.id.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Linux cgroup TCP throttling: saat download nginx melambat sendiri — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Linux cgroup TCP throttling: saat download nginx melambat sendiri — Field Notes">
+<meta name="twitter:description" content="Linux cgroup TCP throttling bisa bikin satu service melambat meski counter host terlihat normal. Gue bahas cara melacak gejalanya dari nginx sampai reclaim kernel dan metrik per-cgroup.">
+<meta name="twitter:image" content="https://aditf.com/blog/linux-cgroup-tcp-throttling/og.id.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="Linux cgroup TCP throttling, nginx slow downloads debugging, bpftrace TCP diagnostics, memory.events sock_throttled, systemd cgroup performance">
+<meta property="article:published_time" content="2026-12-02T00:00:00+00:00">
+<meta property="article:tag" content="linux">
+<meta property="article:tag" content="performance">
+<meta property="article:tag" content="networking">
+<meta property="article:tag" content="observability">
+<meta property="article:tag" content="self-hosting">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Linux cgroup TCP throttling: saat download nginx melambat sendiri", "description": "Linux cgroup TCP throttling bisa bikin satu service melambat meski counter host terlihat normal. Gue bahas cara melacak gejalanya dari nginx sampai reclaim kernel dan metrik per-cgroup.", "datePublished": "2026-12-02T00:00:00+00:00", "dateModified": "2026-12-02T00:00:00+00:00", "inLanguage": "id-ID", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/linux-cgroup-tcp-throttling/id/"}, "keywords": "Linux cgroup TCP throttling, nginx slow downloads debugging, bpftrace TCP diagnostics, memory.events sock_throttled, systemd cgroup performance", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 910, "image": ["https://aditf.com/blog/linux-cgroup-tcp-throttling/og.id.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/linux-cgroup-tcp-throttling/", "inLanguage": "en-US"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Apa counter `TcpExtTCPMemoryPressures` nol berarti tekanan memori TCP mustahil terjadi?", "acceptedAnswer": {"@type": "Answer", "text": "Nggak. Laporan CDN77 menunjukkan tekanan socket pada cgroup tetap muncul saat counter global itu nol. Periksa state per-cgroup juga, jangan cuma dashboard host."}}, {"@type": "Question", "name": "Apakah service lambat sebaiknya dipindah ke root cgroup?", "acceptedAnswer": {"@type": "Answer", "text": "Jangan dijadikan langkah default. Lakukan hanya kalau tracing di kernel yang dipakai menunjukkan perilaku `vmpressure()` yang sama seperti di laporan itu."}}, {"@type": "Question", "name": "Apakah jendela reclaim 512 halaman selalu berlaku di semua kernel Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Anggap angka itu sebagai mekanisme pada versi kernel yang diteliti dalam laporan. Periksa page size dan code path versi deployment sebelum memakai angka 2 MiB untuk menjelaskan insiden lain."}}]}</script>
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/linux-cgroup-tcp-throttling/">
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/linux-cgroup-tcp-throttling/id/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/linux-cgroup-tcp-throttling/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>02 Dec 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">5 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>ID</span>
+    </div>
+    <h1 class="post__title">Linux cgroup TCP throttling: saat download nginx melambat sendiri</h1>
+    <div class="post__tags"><span>linux</span><span>performance</span><span>networking</span><span>observability</span><span>self-hosting</span></div>
+    <div class="post__content reveal is-visible">
+<p>RAM server masih longgar, counter network global bersih, tapi download dari satu jalur nginx bisa seret berjam-jam.</p>
+<p>Kombinasi ini bukan alasan buat langsung nuduh konfigurasi nginx atau provider jaringan.</p>
+<p>Linux control group (cgroup) bisa bikin TCP (Transmission Control Protocol) satu service kena throttle walau kondisi host terlihat sehat. Jadi, Linux cgroup TCP throttling pas dipakai sebagai kerangka untuk menelusuri kenapa download nginx melambat.</p>
+<p>Tulisan engineering CDN77 tanggal 25 November membedah kasus seperti ini.</p>
+<p>Yang layak ditiru bukan sekadar hafalan soal perilaku kernel.</p>
+<p>Cara investigasinya yang berguna: bandingkan jalur request, intip state TCP, ikuti call path kernel sampai memory reclaim, lalu cari metrik di level tempat tekanannya muncul.</p>
+<h2>Cari batas prosesnya sebelum menyalahkan jaringan</h2>
+<p>Masalah yang dilaporkan muncul sesekali pada koneksi nginx saat cache miss.</p>
+<p>Tes <code>curl</code> langsung di server berjalan normal, lalu reboot bikin kondisi itu hilang sementara.</p>
+<p>Belum tentu semua kemungkinan lain langsung gugur, tetapi perbandingan tadi membantu mempersempit lokasi masalah ke konteks service.</p>
+<p>Nah, request cache hit dan cache miss bisa melewati jalur kerja yang berbeda walaupun masuk lewat nginx yang sama.</p>
+<p>Tes transfer dari shell juga belum tentu memakai control group (cgroup), accounting memori, atau kondisi socket milik proses nginx.</p>
+<p>Hasil tes yang kelihatan sehat bisa saja cuma menguji proses yang berbeda.</p>
+<p>Biar perbandingannya adil, gue akan mulai dari matriks kecil:</p>
+<ul>
+<li>request nginx yang kena cache dan yang miss,</li>
+<li>transfer lewat nginx dibanding <code>curl</code> langsung,</li>
+<li>service yang bermasalah dibanding proses lain di host,</li>
+<li>kondisi sebelum dan selama slowdown.</li>
+</ul>
+<p>Samakan dulu detail tesnya:</p>
+<ul>
+<li>client,</li>
+<li>file,</li>
+<li>rute jaringan.</li>
+</ul>
+<p>Yang kita ubah cuma boundary eksekusi.</p>
+<p>Variabel lain dijaga tetap.</p>
+<h2>Kenapa Linux cgroup TCP throttling lolos dari counter global?</h2>
+<p>Tim CDN77 mengintip <code>tcp_rcv_established</code> pakai <code>bpftrace</code>, tool tracing untuk eBPF (extended Berkeley Packet Filter).</p>
+<p>Nilai <code>rcv_ssthresh</code> mentok di empat kali advertised maximum segment size (MSS).</p>
+<p>Arah debug-nya berubah: telusuri receive TCP dulu.</p>
+<p>Sesudah itu mereka membaca call path kernel sampai <code>tcp_under_memory_pressure()</code> dan tekanan socket pada cgroup.</p>
+<p>Di sini letak jebakannya: status tekanan bisa muncul di satu cgroup, sementara counter host <code>TcpExtTCPMemoryPressures</code> tetap nol.</p>
+<p>Angka nol itu merujuk ke tekanan global, bukan state spesifik service.</p>
+<p>Counter global yang nol belum menjawab apakah service ini ikut kena tekanan di cgroup-nya.</p>
+<p>Mereka menemukan reclaim shortfall pada 512 halaman.</p>
+<p>Kalau page berukuran 4 KiB, ukurannya setara 2 MiB.</p>
+<p>Pada versi kernel yang mereka investigasi, rasionya menggambarkan efisiensi reclaim, bukan jumlah RAM kosong yang tersisa di mesin.</p>
+<p>Flag tekanan socket cgroup bisa bertahan setidaknya satu detik.</p>
+<p>Jangan anggap angka dan alur ini berlaku rata di semua kernel sekarang.</p>
+<p>Detailnya bergantung versi.</p>
+<p>Cek kernel yang benar-benar dipakai service dan telusuri call path-nya sebelum memakai penjelasan ini untuk insiden lain.</p>
+<h2>Jalankan tracing di boundary yang sama dengan service</h2>
+<p>Urutan diagnosisnya tetap berguna walau mekanisme kernel persisnya berbeda:</p>
+<ul>
+<li>Pastikan gejala terbatas ke service, jalur request, atau seluruh host.</li>
+<li>Cocokkan hasil per-service dengan counter host dan protokol global.</li>
+<li>Amati state runtime saat slowdown benar-benar muncul.</li>
+<li>Baca source kernel untuk versi yang terpasang.</li>
+<li>Ulangi tes dalam unit systemd atau container yang sama.</li>
+</ul>
+<p>Poin terakhir sering kelupaan.</p>
+<p>Perintah dari shell interaktif belum tentu mendapat kebijakan resource yang sama dengan service.</p>
+<p>Cek keanggotaan cgroup proses dan konfigurasi memori yang aktif.</p>
+<p>Buat investigasi systemd cgroup performance, batas unit itu bagian dari eksperimen, nggak bisa dianggap detail deployment yang boleh dilewatkan.</p>
+<p>Workaround langsung di laporan CDN77 memindahkan nginx ke root cgroup.</p>
+<p>Pada jalur yang mereka teliti, <code>vmpressure()</code> langsung kembali dari sana.</p>
+<p>Itu membantu setup mereka, tapi bukan berarti cgroup sebaiknya dimatikan.</p>
+<p>Cgroup tetap berguna buat mengatur resource dan mengisolasi service.</p>
+<p>Menghindarinya bisa memindahkan masalah ke tempat lain tanpa membuat perilaku resource lebih mudah ditebak.</p>
+<p>Jalankan workaround itu hanya setelah bukti di mesin lo cocok dengan versi kernel dan call path yang sama.</p>
+<p>Kalau sinyalnya beda, kemungkinan diagnosisnya juga beda.</p>
+<h2>Metrik harus mengikuti tempat tekanannya muncul</h2>
+<p>Menurut tulisan CDN77, investigasi itu ikut menghasilkan counter <code>sock_throttled</code> di <code>memory.events</code> pada Linux 6.19.</p>
+<p>Buat gue, pelajaran operasionalnya jelas: metrik harus tersedia pada boundary yang mengalami gangguan.</p>
+<p>Counter host dan protokol global tetap berguna, tapi belum cukup saat kondisinya khusus satu cgroup.</p>
+<p>Di service Linux yang berjalan lewat systemd atau container runtime, pantau perubahan memory events cgroup bersamaan dengan throughput dan latency service.</p>
+<p>Labeli datanya dengan unit atau cgroup supaya angka agregat nggak menenggelamkan satu service.</p>
+<p>Catat juga versi kernel saat insiden; nama counter dan implementasi bisa berubah di release lain.</p>
+<p>Checklist waktu incident:</p>
+<ul>
+<li>Simpan pembacaan cgroup dan memory events unit yang terdampak saat slowdown.</li>
+<li>Bandingkan dengan counter memori dan TCP global di host.</li>
+<li>Catat release kernel serta limit cgroup service.</li>
+<li>Ulangi request lewat boundary service yang sama sambil tracing.</li>
+<li>Validasi workaround pada kernel itu sebelum rollout lebih luas.</li>
+</ul>
+<p>Checklist ini bukan resep untuk semua kasus throughput turun.</p>
+<p>Setidaknya, kita nggak berhenti di kalimat “host-nya sehat” saat satu cgroup menunjukkan cerita lain.</p>
+<h2>FAQ Teknis</h2>
+<h3>Apa counter <code>TcpExtTCPMemoryPressures</code> nol berarti tekanan memori TCP mustahil terjadi?</h3>
+<p>Nggak. Laporan CDN77 menunjukkan tekanan socket pada cgroup tetap muncul saat counter global itu nol. Periksa state per-cgroup juga, jangan cuma dashboard host.</p>
+<h3>Apakah service lambat sebaiknya dipindah ke root cgroup?</h3>
+<p>Jangan dijadikan langkah default. Lakukan hanya kalau tracing di kernel yang dipakai menunjukkan perilaku <code>vmpressure()</code> yang sama seperti di laporan itu.</p>
+<h3>Apakah jendela reclaim 512 halaman selalu berlaku di semua kernel Linux?</h3>
+<p>Anggap angka itu sebagai mekanisme pada versi kernel yang diteliti dalam laporan. Periksa page size dan code path versi deployment sebelum memakai angka 2 MiB untuk menjelaskan insiden lain.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Suka artikel ini? Dukung via GitHub Sponsors &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/linux-cgroup-tcp-throttling/">Read in English</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>

@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://aditf.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Linux cgroup TCP throttling: debugging slow nginx downloads</title>
+      <link>https://aditf.com/blog/linux-cgroup-tcp-throttling/</link>
+      <guid isPermaLink="true">https://aditf.com/blog/linux-cgroup-tcp-throttling/</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Linux cgroup TCP throttling can slow one service while host-wide counters stay quiet. Here’s how to trace that gap from nginx symptoms to kernel reclaim and service-level metrics.</description>
+      <enclosure url="" length="0" type="text/html"/>
+      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/linux-cgroup-tcp-throttling/id/"/>
+    </item>
+    <item>
       <title>Self-Hosted Coding Agents Need Small Workflows</title>
       <link>https://aditf.com/blog/self-hosted-agents-small-workflows/</link>
       <guid isPermaLink="true">https://aditf.com/blog/self-hosted-agents-small-workflows/</guid>
@@ -176,15 +185,6 @@
       <description>A cross-compiled Rust service lost 12,000x on SQLite inserts because Zig&#x27;s libc rewrite walked the whole string inside every strchr call. Local tests passed on macOS.</description>
       <enclosure url="" length="0" type="text/html"/>
       <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/zig-libc-sqlite-12000x-slowdown/id/"/>
-    </item>
-    <item>
-      <title>What a Failed C++26 Ballot Says About Shipping to an Ecosystem</title>
-      <link>https://aditf.com/blog/cpp26-ballot-failure-ecosystem-readiness/</link>
-      <guid isPermaLink="true">https://aditf.com/blog/cpp26-ballot-failure-ecosystem-readiness/</guid>
-      <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
-      <description>C++26&#x27;s draft standard was reported disapproved in its ISO ballot over contracts. The useful question is what separates a feature that passes every internal gate from one an ecosystem can safely depend on.</description>
-      <enclosure url="" length="0" type="text/html"/>
-      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/cpp26-ballot-failure-ecosystem-readiness/id/"/>
     </item>
   </channel>
 </rss>
