@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://aditf.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>LLM Provider Failover Is a Production Dependency</title>
+      <link>https://aditf.com/blog/llm-provider-failover/</link>
+      <guid isPermaLink="true">https://aditf.com/blog/llm-provider-failover/</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+      <description>LLM provider failover keeps a production AI system available when a provider suspends model access. Design alternate model routes that preserve useful behavior, privacy, and clear ownership.</description>
+      <enclosure url="" length="0" type="text/html"/>
+      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/llm-provider-failover/id/"/>
+    </item>
+    <item>
       <title>Linux cgroup TCP throttling: debugging slow nginx downloads</title>
       <link>https://aditf.com/blog/linux-cgroup-tcp-throttling/</link>
       <guid isPermaLink="true">https://aditf.com/blog/linux-cgroup-tcp-throttling/</guid>
@@ -176,15 +185,6 @@
       <description>How layered workarounds created the OpenSSH musl password bypass (*sshole) on Alpine Linux hosts, allowing long passwords to unlock accounts marked with an asterisk.</description>
       <enclosure url="" length="0" type="text/html"/>
       <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/openssh-musl-password-bypass-sshole/id/"/>
-    </item>
-    <item>
-      <title>Zig&#x27;s libc Rewrite Made SQLite 12,000x Slower. Your Tests Wouldn&#x27;t Catch It</title>
-      <link>https://aditf.com/blog/zig-libc-sqlite-12000x-slowdown/</link>
-      <guid isPermaLink="true">https://aditf.com/blog/zig-libc-sqlite-12000x-slowdown/</guid>
-      <pubDate>Thu, 05 Nov 2026 00:00:00 +0000</pubDate>
-      <description>A cross-compiled Rust service lost 12,000x on SQLite inserts because Zig&#x27;s libc rewrite walked the whole string inside every strchr call. Local tests passed on macOS.</description>
-      <enclosure url="" length="0" type="text/html"/>
-      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/zig-libc-sqlite-12000x-slowdown/id/"/>
     </item>
   </channel>
 </rss>
