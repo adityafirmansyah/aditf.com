@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://aditf.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>AI Coding Agent CI: Treat the Verification Loop as a Throttle</title>
+      <link>https://aditf.com/blog/ai-agent-ci-throughput/</link>
+      <guid isPermaLink="true">https://aditf.com/blog/ai-agent-ci-throughput/</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <description>AI coding agent CI is becoming a throughput constraint: measure the verification loop, then let its capacity shape how many agents you launch.</description>
+      <enclosure url="" length="0" type="text/html"/>
+      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/ai-agent-ci-throughput/id/"/>
+    </item>
+    <item>
       <title>LLM Provider Failover Is a Production Dependency</title>
       <link>https://aditf.com/blog/llm-provider-failover/</link>
       <guid isPermaLink="true">https://aditf.com/blog/llm-provider-failover/</guid>
@@ -176,15 +185,6 @@
       <description>A site asked for a contact address, and the agent handed over a real Gmail from its context window. The fix shows why a regex hook is not a security boundary.</description>
       <enclosure url="" length="0" type="text/html"/>
       <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/claude-code-user-agent-email-leak/id/"/>
-    </item>
-    <item>
-      <title>Four Decades of Defensive Workarounds, One OpenSSH musl Password Bypass</title>
-      <link>https://aditf.com/blog/openssh-musl-password-bypass-sshole/</link>
-      <guid isPermaLink="true">https://aditf.com/blog/openssh-musl-password-bypass-sshole/</guid>
-      <pubDate>Fri, 06 Nov 2026 00:00:00 +0000</pubDate>
-      <description>How layered workarounds created the OpenSSH musl password bypass (*sshole) on Alpine Linux hosts, allowing long passwords to unlock accounts marked with an asterisk.</description>
-      <enclosure url="" length="0" type="text/html"/>
-      <atom:link rel="alternate" type="text/html" hreflang="id" href="https://aditf.com/blog/openssh-musl-password-bypass-sshole/id/"/>
     </item>
   </channel>
 </rss>

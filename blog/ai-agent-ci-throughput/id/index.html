@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Coding Agent CI: Atur Jumlah Agent dari Kapasitas Verifikasi — Field Notes</title>
+<meta name="description" content="AI coding agent CI bisa jadi batas throughput tim. Ukur antrean dan waktu verifikasi, lalu sesuaikan jumlah agent dengan kapasitas pipeline yang benar-benar ada.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/ai-agent-ci-throughput/id/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Coding Agent CI: Atur Jumlah Agent dari Kapasitas Verifikasi — Field Notes">
+<meta property="og:description" content="AI coding agent CI bisa jadi batas throughput tim. Ukur antrean dan waktu verifikasi, lalu sesuaikan jumlah agent dengan kapasitas pipeline yang benar-benar ada.">
+<meta property="og:url" content="https://aditf.com/blog/ai-agent-ci-throughput/id/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://aditf.com/blog/ai-agent-ci-throughput/og.id.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Coding Agent CI: Atur Jumlah Agent dari Kapasitas Verifikasi — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Coding Agent CI: Atur Jumlah Agent dari Kapasitas Verifikasi — Field Notes">
+<meta name="twitter:description" content="AI coding agent CI bisa jadi batas throughput tim. Ukur antrean dan waktu verifikasi, lalu sesuaikan jumlah agent dengan kapasitas pipeline yang benar-benar ada.">
+<meta name="twitter:image" content="https://aditf.com/blog/ai-agent-ci-throughput/og.id.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="AI coding agent CI, CI pipeline optimization, agent concurrency control, fast continuous integration, developer feedback loop">
+<meta property="article:published_time" content="2026-12-04T00:00:00+00:00">
+<meta property="article:tag" content="ai-agents">
+<meta property="article:tag" content="ci">
+<meta property="article:tag" content="software-engineering">
+<meta property="article:tag" content="developer-productivity">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AI Coding Agent CI: Atur Jumlah Agent dari Kapasitas Verifikasi", "description": "AI coding agent CI bisa jadi batas throughput tim. Ukur antrean dan waktu verifikasi, lalu sesuaikan jumlah agent dengan kapasitas pipeline yang benar-benar ada.", "datePublished": "2026-12-04T00:00:00+00:00", "dateModified": "2026-12-04T00:00:00+00:00", "inLanguage": "id-ID", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/ai-agent-ci-throughput/id/"}, "keywords": "AI coding agent CI, CI pipeline optimization, agent concurrency control, fast continuous integration, developer feedback loop", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 947, "image": ["https://aditf.com/blog/ai-agent-ci-throughput/og.id.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/ai-agent-ci-throughput/", "inLanguage": "en-US"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Perlukah concurrency agent diubah setiap kali satu run CI lambat?", "acceptedAnswer": {"@type": "Answer", "text": "Nggak. Satu run lambat belum cukup buat mengubah batas. Gue bakal cek tren antrean dan durasi jalur kritis dulu.\n\nKalau backlog terus tumbuh, baru turunkan concurrency. Satu kejadian anomali belum alasan buat bikin fleet berubah-ubah."}}, {"@type": "Question", "name": "Apakah caching bisa bikin CI nggak aman saat agent mengirim code?", "acceptedAnswer": {"@type": "Answer", "text": "Bisa. Cache bersama rawan kalau code untrusted bisa menulis ke sana. Job tepercaya yang membaca hasil itu ikut menanggung risikonya.\n\nBatasi izin tulis cache. Untuk final verification, pakai jalur tepercaya. Cache hit bicara soal speed, bukan soal aman atau tidaknya isi cache."}}, {"@type": "Question", "name": "Apakah median CI di bawah satu menit berarti kapasitasnya sudah beres?", "acceptedAnswer": {"@type": "Answer", "text": "Belum. Median cuma angka tengah. Antrean panjang atau retry karena test flaky tetap bisa bikin pengalaman tim lambat.\n\nGue juga bakal pantau tail latency dan cek apakah test-nya mencakup risiko yang mau kita cegah. Kalau dua hal itu sudah kebaca, baru masuk akal menaikkan batas agent."}}]}</script>
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/ai-agent-ci-throughput/">
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/ai-agent-ci-throughput/id/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/ai-agent-ci-throughput/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>04 Dec 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">5 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>ID</span>
+    </div>
+    <h1 class="post__title">AI Coding Agent CI: Atur Jumlah Agent dari Kapasitas Verifikasi</h1>
+    <div class="post__tags"><span>ai-agents</span><span>ci</span><span>software-engineering</span><span>developer-productivity</span></div>
+    <div class="post__content reveal is-visible">
+<h1>AI Coding Agent CI: Atur Jumlah Agent dari Kapasitas Verifikasi</h1>
+<p>Gue sering lihat orang fokus ke berapa banyak agent yang bisa jalan barengan. Buat tim kita, pertanyaan yang lebih berguna: pipeline sanggup memeriksa hasilnya secepat apa? Kalau jawabannya lambat, tambahan agent cuma bikin antrean panjang dan reviewer kebagian lebih banyak kerjaan tertunda.</p>
+<p>Kapasitas continuous integration (CI) jadi pembatas throughput. Jadi, sebelum menaikkan jumlah agent, gue bakal lihat dulu apakah loop verifikasi kita kuat menampung laju perubahan yang masuk.</p>
+<p>Moab punya contoh yang menarik. Mereka melaporkan codebase jutaan baris dan percobaan awal CI dengan pytest-xdist yang timeout setelah tiga jam. pytest-xdist merupakan plugin untuk menjalankan test pytest di beberapa proses.</p>
+<p>Sesudah jalur kritisnya dibenahi, median waktu CI mereka turun ke bawah satu menit. Angka ini milik Moab, bukan janji buat semua tim kecil. Pelajarannya buat gue: kalau proses verifikasi makan waktu, code yang cepat dibuat belum tentu cepat sampai ke pengguna.</p>
+<h2>Apa yang perlu diukur AI coding agent CI sebelum menambah agent?</h2>
+<p>Gue akan pisahkan waktu antre dari waktu eksekusi. Check hijau dalam 50 detik terasa cepat, tapi beda ceritanya kalau commit sudah menunggu 20 menit sebelum runner mulai.</p>
+<p>Catat beberapa metrik ini:</p>
+<ul>
+<li>Waktu antre dari commit siap diproses sampai runner mulai jalan.</li>
+<li>Durasi jalur kritis, yaitu check yang harus selesai sebelum merge.</li>
+<li>Cache hit dan miss, termasuk setup yang terulang saat cache miss.</li>
+<li>Test flaky yang bikin engineer mengulang job atau ragu pada hasilnya.</li>
+</ul>
+<p>Metrik tadi membantu kita melihat sumber macet. Kalau antrean terus naik, kapasitas runner atau batas concurrency bisa jadi biang masalah. Jalur kritis yang lama sering menunjuk ke test lambat, dependency serial, atau setup mahal.</p>
+<p>Test flaky juga bikin rugi. Kita menghabiskan kapasitas untuk retry, tapi hasil CI malah makin susah dipercaya.</p>
+<h2>Hasil Moab datang dari beberapa tuas, bukan runner yang lebih besar</h2>
+<p>Moab menangani masalahnya lewat parallelism, caching, hardware lebih cepat, dan menghapus kerja yang nggak perlu. Semua pendekatan itu punya peran masing-masing.</p>
+<p>Beli runner yang lebih besar mungkin mempercepat satu job. Tapi itu belum tentu menghilangkan langkah mubazir atau memperbaiki pembagian test yang timpang.</p>
+<p>Mereka membagi test memakai data durasi dari eksekusi sebelumnya. Longest-processing-time scheduling di runner membantu menyebar job berdasarkan lamanya proses, bukan cuma jumlah test.</p>
+<p>Kalau satu worker kebagian test-test yang lambat sementara worker lain selesai duluan, pembagian yang kelihatan rata di atas kertas ternyata bikin waktu tunggu baru.</p>
+<p>Parallel job efektif kalau check-nya independen. Jalur kritis tetap mengikuti job yang harus selesai berurutan sebelum keputusan merge.</p>
+<p>Moab juga menyebut persistent storage untuk runner, local Git mirror, Docker image cache, dan snapshot development database di Amazon Simple Storage Service (S3). Semua itu memangkas setup atau download berulang.</p>
+<p>Tapi state yang tersimpan di runner perlu dijaga. Tim harus jelas soal akses dan pemeliharaannya. Speed tambahan tetap punya beban operasional.</p>
+<h2>Feedback yang cepat ikut menentukan batas jumlah agent</h2>
+<p>Tulisan Moab menghubungkan CI yang cepat dengan iteration loop agent yang lebih singkat. Gue setuju dengan arah pikirnya: jumlah agent aktif bukan ukuran throughput kalau hasilnya hanya menambah antrean yang belum selesai diperiksa.</p>
+<p>Di Hacker News, ada praktisi yang mengusulkan estimasi backlog CI sebagai dasar mengatur berapa agent yang boleh diluncurkan. Diskusinya juga mengangkat dua risiko praktis:</p>
+<ul>
+<li>Cache bersama bisa diracuni kalau code untrusted boleh memulai CI dan mengubah isinya.</li>
+<li>Tagihan hosted runner bisa mengurangi manfaat job singkat, tergantung model biayanya.</li>
+</ul>
+<p>Kalau antrean membesar sementara jalur kritis stabil, gue akan mengurangi laju launch atau menambah kapasitas runner. Kalau antrean pendek tapi jalur kritis lama, fokusnya pindah ke test selection, parallelism, dan setup.</p>
+<p>Menambah agent nggak menyembuhkan test suite yang lambat. Kita cuma memperbanyak perubahan yang menunggu.</p>
+<p>Dagango.com juga berjalan dengan batasan tim kecil dan deployment yang dikelola sendiri. Bukan berarti kita memakai setup runner Moab.</p>
+<p>Buat gue, langkah yang masuk akal: ukur pipeline, pasang batas concurrency konservatif, dan pertahankan final check tepercaya sebelum merge atau deploy. Nanti batasnya dinaikkan dari data antrean, bukan dari angka fleet yang terlihat keren.</p>
+<h2>Cara mulai menerapkan kontrol ini di tim kecil</h2>
+<p>Gue akan mulai dengan beberapa langkah praktis:</p>
+<ul>
+<li>Catat waktu antre dan durasi jalur kritis untuk workflow yang relevan.</li>
+<li>Pisahkan check wajib dari check yang mahal atau kurang memberi sinyal.</li>
+<li>Tentukan check mana yang harus jalan setiap ada perubahan.</li>
+<li>Kurangi setup berulang dengan cache atau mirror yang disengaja.</li>
+<li>Dokumentasikan pemilik cache dan aturan invalidasinya.</li>
+<li>Tetapkan jumlah maksimum agent aktif, lalu turunkan batas saat antrean verifikasi terlalu lama.</li>
+<li>Pertahankan final verification terisolasi dan tepercaya sebelum merge atau deploy.</li>
+</ul>
+<p>Tujuannya CI pipeline optimization yang memperpendek developer feedback loop tanpa mengorbankan kepercayaan. Median di bawah satu menit nggak berguna kalau check-nya kurang lengkap, flaky, atau gampang dikelabui.</p>
+<p>Check hijau yang salah tetap bisa mengirim bug ke production. Cepat saja bukan berarti aman.</p>
+<h2>FAQ Teknis</h2>
+<h3>Perlukah concurrency agent diubah setiap kali satu run CI lambat?</h3>
+<p>Nggak. Satu run lambat belum cukup buat mengubah batas. Gue bakal cek tren antrean dan durasi jalur kritis dulu.</p>
+<p>Kalau backlog terus tumbuh, baru turunkan concurrency. Satu kejadian anomali belum alasan buat bikin fleet berubah-ubah.</p>
+<h3>Apakah caching bisa bikin CI nggak aman saat agent mengirim code?</h3>
+<p>Bisa. Cache bersama rawan kalau code untrusted bisa menulis ke sana. Job tepercaya yang membaca hasil itu ikut menanggung risikonya.</p>
+<p>Batasi izin tulis cache. Untuk final verification, pakai jalur tepercaya. Cache hit bicara soal speed, bukan soal aman atau tidaknya isi cache.</p>
+<h3>Apakah median CI di bawah satu menit berarti kapasitasnya sudah beres?</h3>
+<p>Belum. Median cuma angka tengah. Antrean panjang atau retry karena test flaky tetap bisa bikin pengalaman tim lambat.</p>
+<p>Gue juga bakal pantau tail latency dan cek apakah test-nya mencakup risiko yang mau kita cegah. Kalau dua hal itu sudah kebaca, baru masuk akal menaikkan batas agent.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Suka artikel ini? Dukung via GitHub Sponsors &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/ai-agent-ci-throughput/">Read in English</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Coding Agent CI: Treat the Verification Loop as a Throttle — Field Notes</title>
+<meta name="description" content="AI coding agent CI is becoming a throughput constraint: measure the verification loop, then let its capacity shape how many agents you launch.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/blog/blog.css">
+<link rel="alternate" type="application/rss+xml" title="Aditya Firmansyah — Field Notes" href="https://aditf.com/blog/rss.xml">
+<link rel="describedby" href="https://aditf.com/llms.txt">
+<link rel="llms-txt" href="https://aditf.com/llms.txt">
+<script>document.documentElement.classList.add('js');</script>
+
+<link rel="canonical" href="https://aditf.com/blog/ai-agent-ci-throughput/">
+<meta property="og:site_name" content="Field Notes — Aditya Firmansyah">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Coding Agent CI: Treat the Verification Loop as a Throttle — Field Notes">
+<meta property="og:description" content="AI coding agent CI is becoming a throughput constraint: measure the verification loop, then let its capacity shape how many agents you launch.">
+<meta property="og:url" content="https://aditf.com/blog/ai-agent-ci-throughput/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://aditf.com/blog/ai-agent-ci-throughput/og.en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Coding Agent CI: Treat the Verification Loop as a Throttle — Field Notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Coding Agent CI: Treat the Verification Loop as a Throttle — Field Notes">
+<meta name="twitter:description" content="AI coding agent CI is becoming a throughput constraint: measure the verification loop, then let its capacity shape how many agents you launch.">
+<meta name="twitter:image" content="https://aditf.com/blog/ai-agent-ci-throughput/og.en.png">
+<meta name="author" content="Aditya Firmansyah">
+<meta name="theme-color" content="#14181B">
+<meta name="keywords" content="AI coding agent CI, CI pipeline optimization, agent concurrency control, fast continuous integration, developer feedback loop">
+<meta property="article:published_time" content="2026-12-04T00:00:00+00:00">
+<meta property="article:tag" content="ai-agents">
+<meta property="article:tag" content="ci">
+<meta property="article:tag" content="software-engineering">
+<meta property="article:tag" content="developer-productivity">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AI Coding Agent CI: Treat the Verification Loop as a Throttle", "description": "AI coding agent CI is becoming a throughput constraint: measure the verification loop, then let its capacity shape how many agents you launch.", "datePublished": "2026-12-04T00:00:00+00:00", "dateModified": "2026-12-04T00:00:00+00:00", "inLanguage": "en-US", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://aditf.com/blog/ai-agent-ci-throughput/"}, "keywords": "AI coding agent CI, CI pipeline optimization, agent concurrency control, fast continuous integration, developer feedback loop", "author": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/", "jobTitle": "Senior Software Engineer — Scalable Platforms & AI Workflows"}, "publisher": {"@type": "Person", "name": "Aditya Firmansyah", "url": "https://aditf.com/"}, "articleSection": "Software Engineering", "wordCount": 1015, "image": ["https://aditf.com/blog/ai-agent-ci-throughput/og.en.png"], "hasTranslation": {"@type": "BlogPosting", "url": "https://aditf.com/blog/ai-agent-ci-throughput/id/", "inLanguage": "id-ID"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Should agent concurrency change with every slow CI run?", "acceptedAnswer": {"@type": "Answer", "text": "No. One slow run may be a transient failure. Use queue trends and critical-path measurements together, then adjust a cap when the pattern persists. The aim is to avoid feeding a sustained backlog, not to make the fleet twitch at every fluctuation."}}, {"@type": "Question", "name": "Can caching make CI unsafe when agents submit code?", "acceptedAnswer": {"@type": "Answer", "text": "It can, depending on who can write to shared cache state and which jobs later trust that state. Scope cache permissions and keep final verification on a trusted path. A cache hit is a performance signal, not proof that the cached content is safe."}}, {"@type": "Question", "name": "Does a subminute median mean CI capacity is solved?", "acceptedAnswer": {"@type": "Answer", "text": "No. Median duration does not describe queue delays, tail latency, flaky retries, or whether the checks cover the risk that matters. Track those alongside the median before raising the agent limit."}}]}</script>
+<link rel="alternate" hreflang="id" href="https://aditf.com/blog/ai-agent-ci-throughput/id/">
+<link rel="alternate" hreflang="en" href="https://aditf.com/blog/ai-agent-ci-throughput/">
+<link rel="alternate" hreflang="x-default" href="https://aditf.com/blog/ai-agent-ci-throughput/">
+</head>
+<body>
+<div class="route-progress" aria-hidden="true"><span id="routeFill"></span></div>
+
+<header class="nav" id="siteNav">
+  <a href="/" class="nav__mark" aria-label="Home">AF</a>
+  <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="nav__links" id="navLinks">
+    <a href="/#about"><span class="idx">01</span>About</a>
+    <a href="/#skills"><span class="idx">02</span>Skills</a>
+    <a href="/#projects"><span class="idx">03</span>Projects</a>
+    <a href="/#experience"><span class="idx">04</span>Experience</a>
+    <a href="/#certifications"><span class="idx">05</span>Certs</a>
+    <a href="/#contact"><span class="idx">06</span>Contact</a>
+    <a href="/blog/" class="is-current"><span class="idx">07</span>Blog</a>
+    <a href="/consult/"><span class="idx">08</span>Consult</a>
+    <a href="/services/"><span class="idx">09</span>Services</a>
+  </nav>
+</header>
+<main id="top">
+  <article class="section post">
+    <div class="post__waybill">
+      <span class="waybill__field">FILED <b>04 Dec 2026</b></span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__field">5 MIN READ</span>
+      <span class="waybill__divider" aria-hidden="true">&middot;</span>
+      <span class="waybill__status"><i class="dot" aria-hidden="true"></i>EN</span>
+    </div>
+    <h1 class="post__title">AI Coding Agent CI: Treat the Verification Loop as a Throttle</h1>
+    <div class="post__tags"><span>ai-agents</span><span>ci</span><span>software-engineering</span><span>developer-productivity</span></div>
+    <div class="post__content reveal is-visible">
+<h1>AI Coding Agent CI: Treat the Verification Loop as a Throttle</h1>
+<p>AI coding agents can produce changes faster than a team can verify them. If another agent only adds work to a growing CI queue, the fleet is generating more waiting, not more shipped software. I treat continuous integration (CI) capacity as a control signal for agent concurrency, not a badge to polish after the fact.</p>
+<p>Moab reports a codebase with millions of lines and an initial pytest-xdist run that timed out after three hours. pytest-xdist is a plugin for running pytest tests across processes.</p>
+<p>After rebuilding the critical path, its median CI time was under one minute. That's a result from Moab's system, not a number I would project onto every small team.</p>
+<p>The useful lesson is the shape of the problem: code generation is cheap when verification is the scarce resource.</p>
+<h2>What does AI coding agent CI need to measure before adding agents?</h2>
+<p>Start by measuring the wait as well as the work. A green check in 50 seconds means little if a change sat in a queue for 20 minutes first. Track at least these signals:</p>
+<ul>
+<li>Queue time from a commit becoming eligible to a runner starting it.</li>
+<li>Critical-path duration from start to the checks that block merge.</li>
+<li>Cache hit and miss behavior, including setup work repeated on misses.</li>
+<li>Flaky failures that make engineers rerun jobs or distrust the result.</li>
+</ul>
+<p>These measurements distinguish different bottlenecks. Long queue time points toward limited runner capacity or excessive concurrency.</p>
+<p>A long critical path points toward slow tests, serial dependencies, or expensive setup. Cache misses can expose repeated network or build work. A flaky suite consumes capacity while making the signal less trustworthy.</p>
+<h2>The Moab result came from several levers, not a bigger machine</h2>
+<p>Moab groups its approach around parallelism, caching, faster hardware, and elimination. Those are complementary levers. Buying a larger runner may shorten one job, but it does not remove unnecessary work or balance a badly partitioned test suite.</p>
+<p>The post describes partitioning tests using prior execution-time measurements. It also uses longest-processing-time scheduling within runners, so longer jobs are assigned with the goal of balancing the total work. That detail is easy to miss. Splitting tests evenly by count can leave one worker with the slow tests while others finish early and wait.</p>
+<p>Parallel jobs help when checks are independent. But the critical path is the chain of jobs that must finish before a decision can be made. If one job depends on another, adding runners elsewhere may increase total capacity without moving the merge-blocking result much at all.</p>
+<p>Moab reports using persistent runner storage, a local Git mirror, cached Docker images, and an Amazon Simple Storage Service (S3) development-database snapshot. Each can cut repeated setup or network work.</p>
+<p>Each also brings state into the runner environment. These are engineering choices to scope and maintain, not free speed.</p>
+<h2>Faster feedback changes the safe agent launch rate</h2>
+<p>The article connects faster CI to a shorter iteration loop for Moab's agents. That matters because the agent count is not a useful throughput target by itself. When agent-generated changes arrive more quickly than checks can complete, reviewers see more pending work and receive feedback later.</p>
+<p>Hacker News commenters took the operational point further. One practitioner suggested using CI backlog estimates to regulate how many agents launch. Others raised two constraints worth keeping visible:</p>
+<ul>
+<li>A cache can be poisoned when untrusted code can initiate CI and influence shared state.</li>
+<li>Hosted-runner billing can blunt the value of very short jobs if the cost model charges in ways that do not reward the saved time.</li>
+</ul>
+<p>So I would put a concurrency ceiling around the measured verification capacity. If queue time rises while critical-path duration stays stable, reduce launch pressure or add runner capacity. If the queue is small but the critical path is long, investigate test selection, parallelism, and setup first. Don't solve a slow test suite by launching more agents.</p>
+<p>Dagango.com is a small-team, self-managed deployment reality, but that does not mean we use Moab's runner architecture. The point for a team like ours is to choose controls we can actually operate: instrument the pipeline, define a conservative cap, and keep a trusted final check before merge or deploy. The cap should be revised from observed queue behavior, not from an arbitrary fleet-size target.</p>
+<h2>A practical rollout for a small team</h2>
+<p>I would introduce the control loop in stages:</p>
+<ol>
+<li>Record queue time and critical-path duration for every relevant workflow.</li>
+<li>Separate required checks from expensive or low-signal checks, then decide which ones belong on every change.</li>
+<li>Improve repeated setup work with deliberate caches or local mirrors, while documenting ownership and invalidation.</li>
+<li>Set a maximum number of active agents and lower it when the verification queue grows beyond the team's acceptable wait.</li>
+<li>Keep an isolated, trusted final verification path before merge or deployment.</li>
+</ol>
+<p>This is CI pipeline optimization with an operational target: a short, dependable developer feedback loop. Don't chase a subminute median if the checks are incomplete, flaky, or unsafe to trust. A fast false green is just a faster way to ship a mistake.</p>
+<h2>FAQ</h2>
+<h3>Should agent concurrency change with every slow CI run?</h3>
+<p>No. One slow run may be a transient failure. Use queue trends and critical-path measurements together, then adjust a cap when the pattern persists. The aim is to avoid feeding a sustained backlog, not to make the fleet twitch at every fluctuation.</p>
+<h3>Can caching make CI unsafe when agents submit code?</h3>
+<p>It can, depending on who can write to shared cache state and which jobs later trust that state. Scope cache permissions and keep final verification on a trusted path. A cache hit is a performance signal, not proof that the cached content is safe.</p>
+<h3>Does a subminute median mean CI capacity is solved?</h3>
+<p>No. Median duration does not describe queue delays, tail latency, flaky retries, or whether the checks cover the risk that matters. Track those alongside the median before raising the agent limit.</p>
+    </div>
+    <div class="hero__actions post__footer-actions">
+      <a class="btn btn--stamp" href="/blog/">&larr; All field notes</a>
+      <a class="btn btn--ghost" href="https://github.com/sponsors/adityafirmansyah" target="_blank" rel="noopener noreferrer">Enjoyed this? Sponsor on GitHub &hearts;</a>
+      <a class="btn btn--ghost post-lang-switch" href="https://aditf.com/blog/ai-agent-ci-throughput/id/">Baca dalam Bahasa Indonesia</a>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <span>&copy; 2026 Aditya Firmansyah</span>
+  <span class="footer__id">MANIFEST REF. AF&middot;SWE&middot;2026</span>
+</footer>
+<script src="/script.js"></script>
+</body>
+</html>
